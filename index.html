@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tianyi Yang researches decision-aligned world models, verifiable reinforcement learning, and real-time embodied systems. Prospective Ph.D. applicant for Fall 2027.">
+  <meta name="description" content="Tianyi Yang studies decision-aligned world models, verifier-guided RL, and real-time systems for generalist embodied intelligence. Prospective Ph.D. applicant for Fall 2027.">
   <title>Tianyi Yang · Physical AI &amp; World Models</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23FAF9F6'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='35'%20fill='%23141413'%3ETY%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
       color-scheme: dark;
       --paper: #121211; --surface: #1B1B19; --border: rgba(250, 249, 246, .11);
       --ink: #F2F0EA; --secondary: #B8B5AD; --muted: #85827A;
-      --accent: #60A5FA; --hover: #60A5FA; --badge: #FDBA74; --tint: rgba(154, 52, 18, .25);
+      --accent: #60A5FA; --hover: #93C5FD; --badge: #FDBA74; --tint: rgba(154, 52, 18, .25);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-padding-top: 72px; }
@@ -61,7 +61,7 @@
     .nav { position: relative; height: 51px; display: flex; align-items: center; gap: 15px; }
     .brand { font-size: 1.32rem; margin-right: auto; white-space: nowrap; }
     .nav a { text-decoration: none; color: var(--ink); }
-    .nav a:hover, .nav a:focus-visible { color: var(--accent); text-decoration: underline; }
+    .nav a:hover, .nav a:focus-visible { color: var(--hover); text-decoration: underline; }
     .navlinks { display: flex; gap: 18px; align-items: center; }
     .navlinks a, .nav-cv, .mobile-menu a { font-size: .82rem; font-weight: 500; }
     .nav-cv { padding-left: 15px; border-left: 1px solid var(--border); }
@@ -78,10 +78,13 @@
     .role { grid-area: role; margin: 8px 0 16px; font-size: .815rem; font-weight: 500; color: var(--secondary); }
     .bio { grid-area: bio; color: var(--secondary); }
     .bio p + p { margin-top: 10px; }
+    .bio-short { display: none; }
     .portrait { grid-area: portrait; justify-self: end; width: 100%; max-width: 210px; }
     .frame { isolation: isolate; position: relative; width: 100%; aspect-ratio: 4/5; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
     .frame > svg, .frame img { display: block; width: 100%; height: 100%; }
-    .frame img { position: absolute; inset: 0; object-fit: cover; }
+    .frame img { position: absolute; inset: 0; z-index: 1; object-fit: scale-down; }
+    .frame img.loaded { object-fit: cover; }
+    .frame img.loaded + svg { visibility: hidden; }
     .portrait figcaption { margin-top: 9px; font: .74rem/1.55 var(--mono); color: var(--muted); }
     .portrait figcaption span { display: block; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -89,13 +92,27 @@
     .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--ink); background: var(--paper); font: 500 .77rem/1.4 var(--sans); text-decoration: none; white-space: nowrap; }
     .pill:hover, details[open] > .pill { background: var(--surface); color: var(--ink); }
     .pill .icon { width: 14px; height: 14px; }
-    .news { padding-block: 25px 38px; border-top: 1px solid var(--border); }
+    .footprint { border-block: 1px solid var(--border); padding-block: 12px 15px; }
+    .footprint h2 { margin: 0 0 9px; color: var(--secondary); font: 500 .76rem/1.3 var(--mono); letter-spacing: 0; }
+    .footprint dl { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .footprint dl > div { padding-inline: 13px; border-left: 1px solid var(--border); }
+    .footprint dl > div:first-child { padding-left: 0; border-left: 0; }
+    .footprint dl > div:last-child { padding-right: 0; }
+    .footprint dt { color: var(--ink); font: 500 clamp(1.08rem, 2.1vw, 1.4rem)/1.22 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.04em; white-space: nowrap; }
+    .footprint dd { margin-top: 4px; color: var(--secondary); font: 400 .73rem/1.4 var(--sans); }
+    .footprint dd > span { display: block; }
+    @media (max-width: 440px), (min-width: 768px) and (max-width: 910px) {
+      .foot-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    }
+    .news { padding-block: 25px 38px; }
     .news h2 { font-size: 1.7rem; margin-bottom: 12px; }
     .news ul, .patents { list-style: none; padding: 0; }
     .news li { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 12px; padding: 4px 0; color: var(--secondary); font-size: .856rem; }
     .news time { color: var(--muted); font-size: .78rem; padding-top: 1px; }
     .news a { font-weight: 600; }
     blockquote { max-width: 48ch; padding-left: 20px; border-left: 2px solid var(--accent); font: italic 500 clamp(1.45rem, 3vw, 1.9rem)/1.35 var(--serif); letter-spacing: -.015em; }
+    .research-framing { margin-top: 19px; max-width: 78ch; color: var(--secondary); }
+    .research-note { margin-top: 23px; color: var(--muted); font-size: .8rem; }
     .pillars { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 32px 0 36px; padding-block: 20px; border-block: 1px solid var(--border); }
     .pillar { padding-inline: 19px; }
     .pillar:first-child { padding-left: 0; }
@@ -104,17 +121,30 @@
     .pillar .icon { width: 23px; height: 23px; color: var(--secondary); }
     .pillar h3 { margin: 10px 0 7px; font-size: 1.38rem; }
     .pillar p, .figure-note { color: var(--secondary); font-size: .865rem; }
-    .figure-title { margin-bottom: 15px; max-width: 660px; }
-    .figure-title small { display: block; margin-bottom: 7px; font: 500 .76rem/1.5 var(--mono); letter-spacing: 0; color: var(--muted); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab { padding: 7px 14px; border: 1px solid var(--border); border-radius: 22px; text-align: left; font-size: .83rem; line-height: 1.4; }
-    .tab span { color: var(--secondary); font-size: .75rem; }
-    .tab:hover { background: var(--surface); }
+    .systems-grid { margin: 0; }
+    .systems-grid h3 { margin-top: 0; }
+    .systems-grid p + p { margin-top: 9px; }
+    .figure-title { margin-bottom: 15px; }
+    .tabs { display: grid; grid-template-columns: .95fr 1.05fr 1.06fr; gap: 7px; margin-bottom: 14px; }
+    .tab { padding: 7px 10px; min-height: 36px; border: 1px solid var(--border); border-radius: 22px; text-align: center; font-size: .8rem; line-height: 1.4; }
+    .tab:hover { background: var(--surface); color: var(--hover); }
     .tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface); }
     .drawing { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 9px; }
     .drawing svg { display: block; width: 100%; height: auto; }
     .drawing .narrow { display: none; }
     .figure-note { margin: 11px 0 0; }
+    .panel-title { font-size: 1.12rem; margin-bottom: 7px; }
+    .js .panel-title { display: none; }
+    .diagram-heading { fill: var(--ink); font: 500 17px var(--serif); }
+    .diagram-value { fill: var(--ink); font: 500 16px var(--mono); font-variant-numeric: tabular-nums; }
+    .diagram-accent { fill: var(--accent); }
+    .datum { fill: var(--accent); }
+    .oracle { fill: var(--surface); stroke: var(--secondary); stroke-width: 1.5; }
+    .oracle-gap { fill: none; stroke: var(--secondary); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .baseline { margin-top: 12px; }
+    .baseline summary { color: var(--accent); font-size: .83rem; text-decoration: underline; text-underline-offset: .17em; }
+    .baseline summary:hover { color: var(--hover); }
+    .baseline[open] .drawing { margin-top: 9px; }
     html:not(.js) .panel + .panel { margin-top: 18px; }
     .node rect { fill: var(--paper); stroke: var(--secondary); }
     .node text { text-anchor: middle; fill: var(--ink); font: 500 14px var(--sans); }
@@ -133,7 +163,7 @@
     .thumb svg, .thumb img { display: block; width: 100%; height: auto; }
     .pub h3 { font-weight: 600; font-size: 1.45rem; }
     .pub h3 a { color: var(--ink); text-decoration: none; }
-    .pub h3 a:hover { color: var(--accent); text-decoration: underline; }
+    .pub h3 a:hover { color: var(--hover); text-decoration: underline; }
     .authors, .outcome, .entry li, .school p { font-size: .89rem; color: var(--secondary); }
     .authors { margin-top: 8px; }
     .me { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: .19em; }
@@ -179,6 +209,9 @@
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 8; width: max-content; max-width: calc(100% - 32px); padding: 7px 15px; border: 1px solid var(--border); border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .83rem; text-align: center; }
     .toast:empty { display: none; }
     @media (min-width: 768px) and (max-width: 899px) {
+      .bio-full { display: none; }
+      .bio-short { display: block; }
+      .hero { padding-block: 32px 22px; }
       .portrait .frame { max-width: 146px; margin-left: auto; }
       .portrait figcaption { text-align: right; }
       .role { width: max-content; max-width: calc(100% + 82px); }
@@ -187,6 +220,11 @@
     @media (max-width: 767px) {
       .wrap { padding-inline: clamp(20px, 4vw, 28px); }
       .section { padding-block: 44px; }
+      .footprint { padding-block: 9px; }
+      .footprint dl { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 8px; }
+      .footprint dl > div { padding-inline: 7px; }
+      .footprint dl > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+      .footprint dd { font-size: .71rem; }
       .navlinks { display: none; }
       .mobile-menu { display: block; }
       .mobile-menu nav { position: absolute; top: 51px; right: 12px; min-width: 162px; padding: 6px; border: 1px solid var(--border); border-radius: 5px; background: var(--paper); }
@@ -224,19 +262,26 @@
       footer .wrap { flex-wrap: wrap; gap: 7px; }
     }
     @media (max-width: 440px) {
-      .hero { grid-template-columns: minmax(0,1fr) 56px; grid-template-areas: "name face" "role face" "bio bio" "links links" "location location"; column-gap: 8px; padding-block: 16px 12px; }
+      .hero { grid-template-columns: minmax(0,1fr) 56px; grid-template-areas: "name face" "role face" "bio bio" "links links" "location location"; column-gap: 8px; padding-block: 14px 9px; }
       h1 { font-size: 2.35rem; }
       .role { margin: 4px 0 10px; line-height: 1.45; }
       .bio { font-size: .9rem; line-height: 1.48; }
-      .hero .actions { gap: 4px; }
+      .hero .actions { gap: 3px; margin-top: 9px; }
+      .bio p + p { margin-top: 7px; }
+      .scholar-prefix { display: none; }
       .hero .pill { padding-inline: 4px; font-size: .72rem; }
       .news { padding-top: 14px; }
       .news h2 { margin-bottom: 8px; }
       .hero .pill .icon { display: none; }
       .tabs { display: grid; gap: 5px; }
       .tab { border-radius: 14px; }
-      .tab span { display: block; }
-      .portrait figcaption { font-size: .7rem; }
+      .portrait figcaption { font-size: .7rem; margin-top: 8px; }
+    }
+    @media (max-width: 650px) {
+      .bio-full { display: none; }
+      .bio-short { display: block; }
+      .tabs { grid-template-columns: minmax(0,1fr); }
+      .tab { text-align: left; }
     }
     @page { margin: 15mm; }
     @media print {
@@ -252,22 +297,28 @@
       .section, .news { padding-block: 13pt; }
       .role, .bio p + p { margin-block: 4pt; }
       .print-contact { margin-top: 6pt; }
+      .bio-full { display: block; }
+      .bio-short, .baseline { display: none; }
+      .footprint dl { grid-template-columns: repeat(4,minmax(0,1fr)); }
+      .footprint, .systems-grid { break-inside: avoid; }
+      .systems-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .experiment .panel[hidden], .experiment .panel-title { display: block !important; }
+      .experiment .panel { break-inside: avoid; margin-block: 10pt; }
       .pub, .entry { padding-block: 9pt; gap: 10pt; }
       .pub { grid-template-columns: 110pt minmax(0,1fr); }
       .entry { grid-template-columns: 84pt minmax(0,1fr); }
       .thumb { width: 100%; }
       .drawing .wide { display: block; }
       .drawing .narrow { display: none; }
-      .pub, .patents li, .school, .experiment, .stack > div { break-inside: avoid; }
+      .pub, .patents li, .school, .stack > div { break-inside: avoid; }
       h2, h3, .job-title { break-after: avoid; }
       .cv-print .news, .cv-print #research, .cv-print .thumb { display: none; }
       .cv-print .pub { display: block; }
     }
   </style>
 </head>
-<!-- For a supplied CV, add data-cv-file="assets/Tianyi_Yang_PhD_CV.pdf" to <body>. -->
-<!-- Alternate filename: data-cv-file="assets/cv.pdf". Without a PDF, the CV links print the academic record. -->
-<body id="top">
+<!-- Replace assets/Tianyi_Yang_PhD_CV.pdf to update both CV links. -->
+<body id="top" data-cv-file="assets/Tianyi_Yang_PhD_CV.pdf">
   <a class="skip" href="#main">Skip to content</a>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <defs>
@@ -297,7 +348,7 @@
       <nav class="navlinks" aria-label="Sections">
         <a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#patents">Patents</a><a href="#education">Education</a>
       </nav>
-      <a class="cv-link nav-cv" href="assets/Tianyi_Yang_PhD_CV.pdf">CV</a>
+      <a class="cv-link nav-cv" href="assets/Tianyi_Yang_PhD_CV.pdf" target="_blank" rel="noopener">CV</a>
       <button class="tool js-only" id="theme" type="button" aria-label="Switch to dark theme">
         <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
       </button>
@@ -314,18 +365,27 @@
       <h1>Tianyi Yang <span lang="zh-Hans">杨添翊</span></h1>
       <p class="role">Research Engineer in Physical AI &amp; World Models · Prospective Ph.D. Applicant (Fall 2027)</p>
       <div class="bio">
-        <p>I have nearly four years of full-stack L4 driving research and production experience at <strong>Hello Inc.</strong> and <strong>Torc Robotics</strong> (Daimler Truck, Austin, TX). I earned my M.S. in Information at the <strong>University of Michigan</strong> (Applied ML &amp; Data Science, GPA <span class="metric">3.903/4.00</span>) and my B.S. in ECE at <strong>SJTU</strong> (UM–SJTU Joint Institute).</p>
-        <p>I study when a predicted future improves the next closed-loop action before its deadline. My work connects <strong>decision-aligned world models</strong>, <strong>verifiable RL post-training</strong>, and <strong>real-time asynchronous embodied systems</strong>, from distributed training on <span class="metric">256 GPUs</span> to fast-path deployment under <span class="metric">100 ms</span>.</p>
+        <div class="bio-full">
+          <p>I have nearly four years of full-stack L4 driving research and production experience at <strong>Hello Inc.</strong> and <strong>Torc Robotics</strong> (Daimler Truck, Austin, TX). I earned my M.S. in Information at the <strong>University of Michigan</strong> (Applied ML &amp; Data Science, GPA <span class="metric">3.903/4.00</span>) and my B.S. in ECE at <strong>SJTU</strong> (UM–SJTU Joint Institute).</p>
+          <p>I study when a predicted future improves the next closed-loop action before its deadline. My work connects <strong>decision-aligned world models</strong>, <strong>verifiable RL post-training</strong>, and <strong>real-time asynchronous embodied systems</strong>, from distributed training on <span class="metric">256 GPUs</span> to fast-path deployment under <span class="metric">100 ms</span>.</p>
+        </div>
+        <div class="bio-short">
+          <p>I build L4 driving systems at <strong>Hello Inc.</strong> after three years at <strong>Torc Robotics</strong>. I earned my M.S. at Michigan and my ECE B.S. at SJTU.</p>
+          <p>I test when <strong>world models</strong> and <strong>verifiable RL</strong> improve the next closed-loop action before its deadline.</p>
+        </div>
       </div>
       <div class="actions" role="group" aria-label="Contact and profiles">
         <a class="pill" id="email" href="mailto:jackyty@umich.edu"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email</a>
-        <a class="pill cv-link" href="assets/Tianyi_Yang_PhD_CV.pdf"><svg class="icon" aria-hidden="true"><use href="#i-cv"/></svg>CV (PDF)</a>
-        <a class="pill" href="https://scholar.google.com/citations?user=sKTV1l4AAAAJ&amp;hl=en">Google Scholar</a>
+        <a class="pill cv-link" href="assets/Tianyi_Yang_PhD_CV.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-cv"/></svg>CV (PDF)</a>
+        <a class="pill" href="https://scholar.google.com/citations?user=sKTV1l4AAAAJ&amp;hl=en" aria-label="Google Scholar"><span><span class="scholar-prefix">Google </span>Scholar</span></a>
         <a class="pill" href="https://www.linkedin.com/in/tianyi-yang-1900471b2/">LinkedIn</a>
-        <a class="pill" id="github" href="https://github.com/ytyi">GitHub</a>
+        <a class="pill" href="https://arxiv.org/abs/2611.23813">SWIFT (arXiv)</a>
+        <!-- Optional profile link: <a class="pill" href="https://github.com/ytyi">GitHub</a> -->
       </div>
       <figure class="portrait">
         <div class="frame">
+          <!-- Replace the supplied 1-pixel assets/avatar.jpg with a portrait. The themed SVG covers the empty or missing image. -->
+          <img src="assets/avatar.jpg" width="208" height="260" alt="Portrait of Tianyi Yang" onload="if (this.naturalWidth === 1 &amp;&amp; this.naturalHeight === 1) this.remove(); else this.classList.add('loaded')" onerror="this.remove()">
           <svg viewBox="0 0 208 260" role="img" aria-label="Tianyi Yang’s TY monogram on an architectural construction grid">
             <defs><pattern id="portrait-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="var(--border)" stroke-width=".8"/></pattern></defs>
             <rect width="208" height="260" fill="url(#portrait-grid)"/>
@@ -333,17 +393,24 @@
             <path d="M19 36v-12h12m146 0h12v12M19 224v12h12m146 0h12v-12" fill="none" stroke="var(--secondary)" stroke-width="1.25"/>
             <text x="101" y="159" text-anchor="middle" fill="var(--ink)" style="font:500 88px var(--serif);letter-spacing:-.09em">TY</text>
           </svg>
-          <!-- Add assets/avatar.jpg and remove the surrounding template tags to enable this portrait. -->
-          <template><img src="assets/avatar.jpg" width="208" height="260" alt="Portrait of Tianyi Yang" onerror="this.remove()"></template>
         </div>
         <figcaption><span>Shanghai / Ann Arbor</span> <span>· Open to Fall 2027 Ph.D.</span></figcaption>
       </figure>
       <p class="print-only print-contact">jackyty@umich.edu · Shanghai / Ann Arbor</p>
     </header>
+    <section class="footprint" aria-labelledby="footprint-title">
+      <h2 id="footprint-title">Scale &amp; Research Footprint</h2>
+      <dl>
+        <div><dt>16–256 GPUs</dt><dd><span><span class="foot-detail">Distributed </span>FSDP / CP training</span><span>51 GB <span class="foot-detail">fault-tolerant </span>cold-resume</span></dd></div>
+        <div><dt>&lt;82 ms P95</dt><dd><span>Zero-decode <span class="foot-detail">predictive </span>KV cache</span><span>4.7× WAM speedup</span></dd></div>
+        <div><dt>~15M Clips</dt><dd><span>Multi-camera WAM corpus</span><span>Causal leakage safeguards</span></dd></div>
+        <div><dt>2 Granted</dt><dd><span>First-inventor US patents</span><span>+2 published · 4 yrs L4<span class="foot-detail"> production</span></span></dd></div>
+      </dl>
+    </section>
     <section class="news" aria-labelledby="news-title">
       <h2 id="news-title">Selected News</h2>
       <ul>
-        <li><time datetime="2026-11">2026.11</time><span>Slow–fast <a href="https://arxiv.org/abs/2611.23813">SWIFT</a> (<span class="mono">arXiv:2611.23813</span>) led WAMs at launch on NAVSIM, Bench2Drive, Waymo E2E and nuScenes.</span></li>
+        <li><time datetime="2026-11">2026.11</time><span><a href="https://arxiv.org/abs/2611.23813">SWIFT</a> (<span class="mono">arXiv:2611.23813</span>) achieved SOTA among compared WAMs across NAVSIM (<span class="metric">94.2 PDMS</span>), Bench2Drive (<span class="metric">80.30 DS @ 109.9 ms</span>), Waymo E2E (<span class="metric">8.0050 RFS</span>), and nuScenes.</span></li>
         <li><time datetime="2026-09">2026.09</time><span>Released <a href="https://arxiv.org/abs/2609.28931">HelloWorld</a> (<span class="mono">arXiv:2609.28931</span>), a 2B multi-camera and LiDAR generative driving world model.</span></li>
         <li><time datetime="2026-08">2026.08</time><span>Received my second US patent, <a class="mono" href="#patent-image">US 12,711,737 B2</a>, for surround-view image analysis and tracking.</span></li>
         <li><time datetime="2026-02">2026.02</time><span>After 3 years at Torc, joined <strong>Hello Inc. (L4 Robotaxi)</strong> as WAM researcher and 3D Auto-Labeling Lead.</span></li>
@@ -352,6 +419,7 @@
     <section class="section" id="research" aria-labelledby="research-title">
       <h2 id="research-title">Research Vision</h2>
       <blockquote>“When a world model generates a visually plausible future, does that prediction actually change the agent's next action—and if forecasting costs an extra 100 ms while the world keeps moving, is waiting still worth it?”</blockquote>
+      <p class="research-framing">L4 autonomous driving serves as my high-stakes empirical proving ground—a continuous physical loop with strict sub-100 ms deadlines and irreversible failure modes. In my Ph.D., I aim to generalize these principles—decision-aligned latent world models, verifier-guided RL post-training, and real-time asynchronous ML systems—toward generalist embodied intelligence and interactive multimodal agents.</p>
       <div class="pillars" role="group" aria-label="Three research pillars">
         <article class="pillar">
           <svg class="icon" aria-hidden="true"><use href="#i-world"/></svg>
@@ -370,29 +438,16 @@
         </article>
       </div>
       <figure class="experiment" aria-labelledby="schematic-title">
-        <figcaption><h3 class="figure-title" id="schematic-title"><small>Interactive Schematic<span class="sr">: </span></small>Why Asynchronous Decoupling Matters in Closed-Loop Control</h3></figcaption>
-        <div class="tabs js-only" role="tablist" aria-label="Control architecture">
-          <button class="tab" id="tab-sync" type="button" role="tab" aria-selected="false" aria-controls="sync" tabindex="-1">Synchronous WAM <span>· Critical-Path Bottleneck</span></button>
-          <button class="tab" id="tab-swift" type="button" role="tab" aria-selected="true" aria-controls="async">SWIFT Asynchronous Architecture <span>· Decoupled Fast-Slow</span></button>
-        </div>
-        <div class="panel" id="sync" role="tabpanel" aria-labelledby="tab-sync" tabindex="0">
-          <div class="drawing">
-            <svg class="wide" viewBox="0 0 820 138" role="img" aria-label="Synchronous critical path. Observations pass through a slow 2B Video DiT and video decoding before a stale action is delivered.">
-              <text class="lane" x="20" y="29">Observation-to-action critical path</text>
-              <use href="#n-observe" x="20" y="55"/><use href="#n-video" x="226" y="55"/><use href="#n-decode" x="432" y="55"/><use href="#n-stale" x="638" y="55"/>
-              <path class="wire" d="M181 82h41"/><path class="wire" d="M387 82h41"/><path class="wire" d="M593 82h41"/>
-            </svg>
-            <svg class="narrow" viewBox="0 0 300 308" role="img" aria-label="Synchronous chain from observations through the slow video model and decoding to a stale action.">
-              <text class="lane" x="8" y="40">Critical<tspan x="8" dy="17">path</tspan></text>
-              <use href="#n-observe" x="116" y="12"/><use href="#n-video" x="116" y="88"/><use href="#n-decode" x="116" y="164"/><use href="#n-stale" x="116" y="240"/>
-              <path class="wire" d="M196 67v17"/><path class="wire" d="M196 143v17"/><path class="wire" d="M196 219v17"/>
-            </svg>
-          </div>
-          <p class="figure-note">The synchronous baseline is <strong class="metric">4.7×</strong> slower on NAVSIM. In a separate closed-loop stress test, increasing the injected latency from <span class="metric">100 ms</span> to <span class="metric">1000 ms</span> severely degrades control as the observation ages.</p>
+        <figcaption><h3 class="figure-title" id="schematic-title">Research Evidence &amp; Systems Explorer</h3></figcaption>
+        <div class="tabs js-only" role="tablist" aria-label="Research evidence">
+          <button class="tab" id="tab-swift" type="button" role="tab" aria-selected="true" aria-controls="async">SWIFT Asynchronous Decoupling</button>
+          <button class="tab" id="tab-diagnostics" type="button" role="tab" aria-selected="false" aria-controls="diagnostics" tabindex="-1">Causal Diagnostics &amp; Verifier Alignment</button>
+          <button class="tab" id="tab-scaling" type="button" role="tab" aria-selected="false" aria-controls="scaling" tabindex="-1">256-GPU Scaling &amp; Pretraining Transfer</button>
         </div>
         <div class="panel" id="async" role="tabpanel" aria-labelledby="tab-swift" tabindex="0">
+          <h4 class="panel-title">SWIFT Asynchronous Decoupling</h4>
           <div class="drawing">
-            <svg class="wide" viewBox="0 0 820 188" role="img" aria-label="SWIFT runs a multi-camera Video DiT and a read-only KV cache on a background GPU. Foreground control combines live views and the latest completed cache in an Action DiT, without waiting for video decoding.">
+            <svg class="wide" viewBox="0 0 820 229" role="img" aria-label="SWIFT runs video prediction in the background while foreground control reads fresh views and completed KV states. NAVSIM speedup is 4.7×. The separately profiled single-H20 compiled fast path is under 82 ms P95.">
               <text class="lane" x="16" y="39">Background<tspan x="16" dy="17">GPU lane</tspan></text>
               <text class="lane" x="16" y="143">Foreground<tspan x="16" dy="17">control lane</tspan></text>
               <path class="rule" d="M16 95h390m202 0h192"/>
@@ -401,8 +456,11 @@
               <text class="lane" x="504" y="99">latest KV</text><text class="lane" x="603" y="50">Zero video decoding</text>
               <use href="#n-fresh" x="166" y="120"/><use href="#n-action" x="408" y="120"/><use href="#n-timely" x="638" y="120"/>
               <path class="wire" d="M327 147h77"/><path class="wire" d="M569 147h65"/>
+              <path class="rule" d="M16 189h784"/>
+              <text class="diagram-value diagram-accent" x="16" y="214">4.7× speedup</text><text class="lane" x="145" y="214">NAVSIM vs. synchronous WAM</text>
+              <text class="diagram-value diagram-accent" x="426" y="214">&lt;82 ms P95</text><text class="lane" x="539" y="214">Single-H20 compiled fast path</text>
             </svg>
-            <svg class="narrow" viewBox="0 0 300 398" role="img" aria-label="The background video lane publishes a read-only cache. In a separate control lane, fresh views reach the Action DiT directly. A dashed connector supplies the most recent completed cache.">
+            <svg class="narrow" viewBox="0 0 300 465" role="img" aria-label="A background GPU updates the cache while foreground control uses fresh views. NAVSIM is 4.7× faster than the synchronous baseline. The compiled single-H20 fast path is under 82 ms P95.">
               <text class="lane" x="7" y="36">Background<tspan x="7" dy="17">GPU lane</tspan></text>
               <text class="lane" x="7" y="112">Zero video<tspan x="7" dy="17">decoding</tspan></text>
               <use href="#n-video" x="116" y="12"/><use href="#n-cache" x="116" y="88"/><path class="wire" d="M196 67v17"/>
@@ -410,11 +468,117 @@
               <text class="lane" x="7" y="209">Foreground<tspan x="7" dy="17">control lane</tspan></text>
               <use href="#n-fresh" x="116" y="180"/><use href="#n-action" x="116" y="256"/><use href="#n-timely" x="116" y="332"/>
               <path class="wire" d="M196 235v17"/><path class="wire" d="M196 311v17"/><path class="feed" d="M277 115h14v168h-12"/>
+              <path class="rule" d="M7 403h284"/>
+              <text class="diagram-value diagram-accent" x="7" y="428">4.7× speedup</text><text class="lane" x="139" y="428">NAVSIM vs. sync</text>
+              <text class="diagram-value diagram-accent" x="7" y="453">&lt;82 ms P95</text><text class="lane" x="139" y="453">Single-H20 fast path</text>
             </svg>
           </div>
           <p class="figure-note"><strong>Bench2Drive</strong> reaches <span class="metric">80.30 DS</span> at <span class="metric">109.9 ms</span> foreground latency. <strong>NAVSIM</strong> reaches <span class="metric">94.2 PDMS</span> at <span class="metric">198.4 ms</span> with scoring, a <span class="metric">4.7×</span> speedup. The separately profiled single-H20 fast path runs at <span class="metric">&lt;82 ms P95</span>.</p>
+          <details class="baseline">
+            <summary>Synchronous WAM bottleneck</summary>
+            <div class="drawing">
+              <svg class="wide" viewBox="0 0 820 138" role="img" aria-label="Synchronous critical path. Observations pass through a slow 2B Video DiT and video decoding before a stale action is delivered.">
+                <text class="lane" x="20" y="29">Observation-to-action critical path</text>
+                <use href="#n-observe" x="20" y="55"/><use href="#n-video" x="226" y="55"/><use href="#n-decode" x="432" y="55"/><use href="#n-stale" x="638" y="55"/>
+                <path class="wire" d="M181 82h41"/><path class="wire" d="M387 82h41"/><path class="wire" d="M593 82h41"/>
+              </svg>
+              <svg class="narrow" viewBox="0 0 300 308" role="img" aria-label="Synchronous chain from observations through the slow video model and decoding to a stale action.">
+                <text class="lane" x="8" y="40">Critical<tspan x="8" dy="17">path</tspan></text>
+                <use href="#n-observe" x="116" y="12"/><use href="#n-video" x="116" y="88"/><use href="#n-decode" x="116" y="164"/><use href="#n-stale" x="116" y="240"/>
+                <path class="wire" d="M196 67v17"/><path class="wire" d="M196 143v17"/><path class="wire" d="M196 219v17"/>
+              </svg>
+            </div>
+          </details>
+        </div>
+        <div class="panel" id="diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" tabindex="0">
+          <h4 class="panel-title">Causal Diagnostics &amp; Verifier Alignment</h4>
+          <div class="drawing">
+            <svg class="wide" viewBox="0 0 820 275" role="img" aria-label="Masking fresh views costs 10.8 DS and 16.8 percentage points of success rate on Bench2Drive. Enabling freshness on Waymo public validation gains 0.18 RFS. A 1000 ms delay severely degrades closed-loop control compared with 100 ms. The 5.2M dual-source verifier lifts NAVSIM from 90.7 to 94.2 PDMS, with Oracle@53 at 98.5.">
+              <text class="diagram-heading" x="18" y="26">Intervene on visual freshness</text>
+              <text class="lane" x="18" y="48">Bench2Drive · mask live views</text>
+              <text class="diagram-value" x="18" y="73">−10.8 DS</text><text class="diagram-value" x="151" y="73">−16.8 pp SR</text>
+              <text class="lane" x="18" y="101">Waymo E2E · enable live views</text>
+              <text class="diagram-value diagram-accent" x="18" y="125">+0.18 RFS</text>
+              <path class="rule" d="M397 14v120"/>
+              <text class="diagram-heading" x="421" y="26">Delay action delivery</text>
+              <text class="lane" x="421" y="48">Closed-loop latency injection</text>
+              <text class="diagram-value" x="421" y="76">100 ms</text><path class="wire" d="M501 70h65"/><text class="diagram-value" x="585" y="76">1000 ms</text>
+              <text class="lane" x="421" y="104">Severe control collapse at the longer delay</text>
+              <path class="rule" d="M18 148h784"/>
+              <text class="diagram-heading" x="18" y="175">5.2M dual-source trajectory verifier</text><text class="lane" x="470" y="175">NAVSIM · PDMS</text>
+              <path class="key-line" d="M65 221h300"/><path class="oracle-gap" d="M365 221h369"/>
+              <g text-anchor="middle">
+                <text class="diagram-value" x="65" y="207">90.7</text><text class="diagram-value diagram-accent" x="365" y="207">94.2</text><text class="diagram-value" x="734" y="207">98.5</text>
+                <text class="lane" x="65" y="249">Zero scorer</text><text class="lane" x="365" y="249">With verifier</text><text class="lane" x="734" y="249">Oracle@53</text>
+              </g>
+              <circle class="datum" cx="65" cy="221" r="3"/><circle class="datum" cx="365" cy="221" r="4"/><circle class="oracle" cx="734" cy="221" r="4"/>
+            </svg>
+            <svg class="narrow" viewBox="0 0 300 349" role="img" aria-label="Bench2Drive masking loses 10.8 DS and 16.8 percentage points of success rate. Waymo gains 0.18 RFS with freshness enabled. The latency test compares 100 and 1000 ms. NAVSIM PDMS moves from 90.7 to 94.2 with the 5.2M verifier, toward a 98.5 Oracle@53.">
+              <text class="diagram-heading" x="8" y="22">Intervene on visual freshness</text>
+              <text class="lane" x="8" y="43">Bench2Drive · mask live views</text>
+              <text class="diagram-value" x="8" y="67">−10.8 DS</text><text class="diagram-value" x="141" y="67">−16.8 pp SR</text>
+              <text class="lane" x="8" y="91">Waymo E2E · enable live views</text><text class="diagram-value diagram-accent" x="8" y="115">+0.18 RFS</text>
+              <path class="rule" d="M8 128h284"/>
+              <text class="diagram-heading" x="8" y="150">Delay action delivery</text><text class="lane" x="8" y="170">Closed-loop latency injection</text>
+              <text class="diagram-value" x="8" y="195">100 ms</text><path class="wire" d="M81 189h65"/><text class="diagram-value" x="164" y="195">1000 ms</text>
+              <text class="lane" x="8" y="217">Severe control collapse at 1000 ms</text>
+              <path class="rule" d="M8 230h284"/>
+              <text class="diagram-heading" x="8" y="253">5.2M dual-source verifier</text><text class="lane" x="8" y="273">NAVSIM · PDMS</text>
+              <path class="key-line" d="M43 315h97"/><path class="oracle-gap" d="M140 315h120"/>
+              <g text-anchor="middle">
+                <text class="diagram-value" x="43" y="303">90.7</text><text class="diagram-value diagram-accent" x="140" y="303">94.2</text><text class="diagram-value" x="260" y="303">98.5</text>
+                <text class="lane" x="43" y="338">Zero scorer</text><text class="lane" x="140" y="338">Verifier</text><text class="lane" x="260" y="338">Oracle@53</text>
+              </g>
+              <circle class="datum" cx="43" cy="315" r="3"/><circle class="datum" cx="140" cy="315" r="4"/><circle class="oracle" cx="260" cy="315" r="4"/>
+            </svg>
+          </div>
+          <p class="figure-note">The Bench2Drive mask holds model weights fixed. The Waymo public-validation gain compares fresh and masked views at matched decision times with aged world context. These controls help probe ego-state shortcuts and gaps between pixel MSE and control utility. During <span class="metric">2 Hz</span> mid-training, action-gradient mode pruning selects predictive modes that affect the planner.</p>
+        </div>
+        <div class="panel" id="scaling" role="tabpanel" aria-labelledby="tab-scaling" tabindex="0">
+          <h4 class="panel-title">256-GPU Scaling &amp; Pretraining Transfer</h4>
+          <div class="drawing">
+            <svg class="wide" viewBox="0 0 820 295" role="img" aria-label="About 15M segments supply 16–256 GPU FSDP and context-parallel training with 51 GB checkpoint cold-resume. The compiled single-H20 fast path takes under 82 ms P95. Zero-scorer NAVSIM PDMS is 71.4 from scratch, 88.5 with a public prior, 89.9 at 1M clips, and 90.7 at 10M target-disjoint clips.">
+              <text class="diagram-heading" x="18" y="25">From training data to control</text>
+              <g class="node"><rect x="18" y="38" width="182" height="52" rx="4"/><text x="109" y="60">~15M segments</text><text class="sub" x="109" y="79">Multi-camera corpus</text></g>
+              <path class="wire" d="M202 64h53"/>
+              <g class="node"><rect x="260" y="38" width="267" height="52" rx="4"/><text x="393" y="60">16–256 GPUs · FSDP / CP</text><text class="sub" x="393" y="79">51 GB full-state cold-resume</text></g>
+              <path class="wire" d="M529 64h53"/>
+              <g class="node key"><rect x="587" y="38" width="215" height="52" rx="4"/><text x="694" y="60">Compiled single-H20 DiT</text><text class="sub" x="694" y="79">&lt;82 ms P95</text></g>
+              <path class="rule" d="M18 108h784"/>
+              <text class="diagram-heading" x="18" y="134">Pretraining transfer</text><text class="lane" x="226" y="134">NAVSIM · zero-scorer PDMS</text>
+              <path class="rule" d="M50 240h720M61 230v10m213-66v66m212-71v71m232-74v74"/>
+              <path class="key-line" d="M61 230 274 174.4 486 169.9 718 167.3"/>
+              <g class="datum"><circle cx="61" cy="230" r="3.5"/><circle cx="274" cy="174.4" r="3.5"/><circle cx="486" cy="169.9" r="3.5"/><circle cx="718" cy="167.3" r="4"/></g>
+              <g text-anchor="middle">
+                <text class="diagram-value" x="61" y="217">71.4</text><text class="diagram-value" x="274" y="161">88.5</text><text class="diagram-value" x="486" y="156">89.9</text><text class="diagram-value diagram-accent" x="718" y="154">90.7</text>
+                <text class="lane" x="61" y="259">Scratch</text><text class="lane" x="274" y="259">Public prior</text><text class="lane" x="486" y="259">1M clips</text><text class="lane" x="718" y="259">10M clips<tspan x="718" dy="18">Disjoint from target</tspan></text>
+              </g>
+            </svg>
+            <svg class="narrow" viewBox="0 0 300 430" role="img" aria-label="Training flows from ~15M segments to 16–256 GPUs with 51 GB cold-resume, then to a compiled H20 under 82 ms P95. NAVSIM zero-scorer transfer rises from 71.4, through 88.5 and 89.9, to 90.7 with 10M disjoint clips.">
+              <text class="diagram-heading" x="8" y="22">From training data to control</text>
+              <g class="node"><rect x="31" y="33" width="238" height="45" rx="4"/><text x="150" y="52">~15M segments</text><text class="sub" x="150" y="69">Multi-camera corpus</text></g>
+              <path class="wire" d="M150 79v15"/>
+              <g class="node"><rect x="31" y="98" width="238" height="45" rx="4"/><text x="150" y="117">16–256 GPUs · FSDP / CP</text><text class="sub" x="150" y="134">51 GB full-state cold-resume</text></g>
+              <path class="wire" d="M150 144v15"/>
+              <g class="node key"><rect x="31" y="163" width="238" height="45" rx="4"/><text x="150" y="182">Compiled single-H20 DiT</text><text class="sub" x="150" y="199">&lt;82 ms P95</text></g>
+              <path class="rule" d="M8 223h284"/>
+              <text class="diagram-heading" x="8" y="246">Pretraining transfer</text><text class="lane" x="8" y="266">NAVSIM · zero-scorer PDMS</text>
+              <g transform="translate(0 12)">
+                <path class="rule" d="M8 354h284"/>
+                <path class="key-line" d="M34 345 107 300.5 183 296.9 264 294.8"/>
+                <g class="datum"><circle cx="34" cy="345" r="3"/><circle cx="107" cy="300.5" r="3"/><circle cx="183" cy="296.9" r="3"/><circle cx="264" cy="294.8" r="4"/></g>
+                <g text-anchor="middle">
+                  <text class="diagram-value" x="34" y="332">71.4</text><text class="diagram-value" x="107" y="287">88.5</text><text class="diagram-value" x="183" y="283">89.9</text><text class="diagram-value diagram-accent" x="264" y="281">90.7</text>
+                  <text class="lane" x="34" y="373">Scratch</text><text class="lane" x="107" y="373">Public<tspan x="107" dy="15">prior</tspan></text><text class="lane" x="183" y="373">1M clips</text><text class="lane" x="264" y="373">10M clips</text>
+                  <text class="lane" x="150" y="409">10M clips disjoint from the target</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <p class="figure-note">The transfer curve measures planning with the scorer disabled. The public prior accounts for the largest gain over scratch training. Further pretraining on target-disjoint clips raises the zero-scorer baseline used in the verifier comparison.</p>
         </div>
       </figure>
+      <p class="research-note">Applying for Fall 2027 Ph.D. programs in CS, Robotics, and EECS; always glad to discuss research directions or open-source evaluation benchmarks.</p>
     </section>
     <section class="section" id="publications" aria-labelledby="pub-title">
       <h2 id="pub-title">Selected Publications</h2>
@@ -496,15 +660,15 @@
         </div>
         <div>
           <h3><a href="https://doi.org/10.1007/s11684-021-0828-7">Hybrid Deep Learning Model for Risk Prediction of Fracture in Patients with Diabetes and Osteoporosis</a></h3>
-          <p class="authors">Y. Chen, <strong class="me"><abbr title="Tianyi Yang" style="text-decoration:inherit">T. Yang</abbr></strong>, X. Gao, and A. Xu</p>
+          <p class="authors">Yaxin Chen, <strong class="me">Tianyi Yang</strong>, Xiaofeng Gao, and Ajing Xu</p>
           <p class="venue"><i>Frontiers of Medicine, <span class="mono">16(3): 496–506, 2022</span></i><span class="tag">Peer-Reviewed Journal</span></p>
-          <p class="outcome">The study frames fracture risk as a patient-level prediction task for people with diabetes and osteoporosis. A hybrid deep learning model relates patient characteristics to the risk estimate.</p>
+          <p class="outcome">A hybrid deep learning model estimates fracture risk from patient characteristics in people with diabetes and osteoporosis.</p>
           <div class="pub-tools">
             <a class="pill" href="https://doi.org/10.1007/s11684-021-0828-7">DOI</a>
             <details class="bib"><summary class="pill">BibTeX</summary>
               <div class="drawer"><pre><code id="bib-fracture">@article{chen2022fracture,
   title   = {Hybrid Deep Learning Model for Risk Prediction of Fracture in Patients with Diabetes and Osteoporosis},
-  author  = {Chen, Y. and Yang, T. and Gao, X. and Xu, A.},
+  author  = {Chen, Yaxin and Yang, Tianyi and Gao, Xiaofeng and Xu, Ajing},
   journal = {Frontiers of Medicine},
   year    = {2022},
   volume  = {16},
@@ -517,24 +681,43 @@
         </div>
       </article>
     </section>
+    <section class="section" id="infrastructure" aria-labelledby="infra-title">
+      <h2 id="infra-title">Systems, Scale &amp; 3D Infrastructure</h2>
+      <div class="pillars systems-grid">
+        <article class="pillar">
+          <h3>Hundred-GPU Training &amp; Data Engines</h3>
+          <p>At Hello, I scaled FSDP and context-parallel training across <strong class="metric">16–256 GPUs</strong>, with fault-tolerant cold-resume from <strong class="metric">51 GB</strong> full-state checkpoints. The WAM corpus spans roughly <strong class="metric">15M segments</strong> with causal leakage safeguards.</p>
+          <p>At Torc, FAISS retrieval and active labeling over <span class="metric">278k</span> samples cut manual effort by <strong class="metric">82%</strong> at <strong class="metric">91%</strong> auto-labeling precision.</p>
+        </article>
+        <article class="pillar">
+          <h3>Real-Time Inference &amp; Closed-Loop Systems</h3>
+          <p>SWIFT uses a read-only predictive KV cache with zero test-time video decoding. Fresh-KV step caching preserves inference parity. Its compiled DiT fast path runs at <strong class="metric">&lt;82 ms P95</strong> on a single H20.</p>
+          <p>Closed-loop Bench2Drive uses <strong class="metric">109.9 ms</strong> per foreground decision. On NAVSIM, asynchronous scheduling yields a <strong class="metric">4.7×</strong> speedup over the synchronous WAM.</p>
+        </article>
+        <article class="pillar">
+          <h3>3D/4D Geometry &amp; Production Pipelines</h3>
+          <p>Dense-reconstruction 3D occupancy reaches <strong class="metric">75.82 mIoU6</strong>, up <span class="metric">4.35 pp</span> over the strongest single model and <span class="metric">13.57 pp</span> over baseline. Camera–LiDAR tracking gains <strong class="metric">8.5 AMOTA</strong> and cuts fragmentation by <strong class="metric">96%</strong>.</p>
+          <p>I built KISS-ICP and GTSAM factor-graph mapping at Torc. At Hello, a <span class="metric">7-node</span> 4D auto-labeling pipeline cut GitLab CI build latency by <strong class="metric">49.5%</strong>.</p>
+        </article>
+      </div>
+    </section>
     <section class="section" id="experience" aria-labelledby="exp-title">
       <h2 id="exp-title">Research &amp; Engineering Experience</h2>
       <article class="entry">
         <div class="when"><span><time datetime="2026-02">Feb 2026</time> – Present</span><span>Shanghai, China</span></div>
         <div>
           <h3>Hello Inc. (L4 Robotaxi)</h3>
-          <p class="job-title">World Model / WAM Research Engineer &amp; 3D Auto-Labeling Lead · Mentoring 2 research interns</p>
+          <p class="job-title">World Model / WAM Research Engineer &amp; 3D Auto-Labeling Lead</p>
           <ul>
-            <li>Co-architected SWIFT’s asynchronous dual-GPU planner. Its <strong class="metric">4.7×</strong> speedup on NAVSIM accompanies leading results among compared WAMs across four benchmarks, including <strong class="metric">8.0050 RFS</strong> on the Waymo E2E hidden test and <strong class="metric">0.54 m</strong> mean endpoint error with a <strong class="metric">0.03%</strong> collision rate on nuScenes.</li>
-            <li>Lead <strong class="metric">2 Hz</strong> decision-aligned mid-training with action-gradient mode pruning. A <span class="metric">4 s</span> rollout takes <span class="metric">1.43–1.45 s</span> on one H20. A <span class="metric">5.2M</span> dual-source trajectory verifier raises NAVSIM from <strong class="metric">90.7 to 94.2 PDMS</strong> toward <span class="metric">98.5 Oracle@53</span>.</li>
-            <li>Engineered <strong class="metric">16–256 GPU</strong> training with FSDP and context parallelism, cold-resume of <strong class="metric">51 GB</strong> full-state checkpoints, and a roughly <strong class="metric">15M-segment</strong> multimodal data engine with causal leakage safeguards. Compiled inference delivers <strong class="metric">&lt;82 ms P95</strong> on one H20.</li>
+            <li>Co-architected SWIFT’s dual-GPU planner and evaluated reliance on live views under delayed world context. On nuScenes, SWIFT reaches <strong class="metric">0.54 m</strong> mean endpoint error and a <strong class="metric">0.03%</strong> collision rate.</li>
+            <li>Lead decision-aligned mid-training, where a <strong class="metric">4 s</strong> rollout takes <span class="metric">1.43–1.45 s</span> to forecast on one H20. Action gradients identify predictive modes that change the planned trajectory.</li>
+            <li>Lead 3D auto-labeling and mentor <strong>two research interns</strong>. Taxonomy and causal audits raised 31-class occupancy mIoU from <span class="metric">0.357 to 0.4564</span>.</li>
           </ul>
-          <details class="systems"><summary>Show full systems &amp; perception metrics</summary>
+          <details class="systems"><summary>Additional production measurements</summary>
             <ul>
-              <li><strong>3D occupancy.</strong> Dense reconstruction reaches <span class="metric">75.82 mIoU6</span>, up <span class="metric">4.35 pp</span> over the strongest single model and <span class="metric">13.57 pp</span> over baseline. Taxonomy and causal audits lift 31-class mIoU from <span class="metric">0.357 to 0.4564</span> and 6-class production mIoU from <span class="metric">36.46 to 71.11</span>.</li>
-              <li><strong>Camera–LiDAR tracking.</strong> Gains of <span class="metric">+8.5 AMOTA</span> and <span class="metric">−96%</span> trajectory fragmentation accompany a fall in pedestrian ID switches from <span class="metric">308 to 68</span>. Depth-buffered visibility ground truth improves agreement from <span class="metric">91.19% to 94.26%</span> and cuts critical misses by <span class="metric">55%</span>.</li>
-              <li><strong>4D auto-labeling.</strong> On a <span class="metric">7-node</span> pipeline, multi-version GitLab CI build latency falls <span class="metric">49.5%</span>, from <span class="metric">2,737 s to 1,382 s</span>.</li>
-              <li><strong>Pretraining scale.</strong> Zero-scorer NAVSIM PDMS progresses from <span class="metric">71.4</span> (scratch) to <span class="metric">88.5</span> (public prior), <span class="metric">89.9</span> (1M clips), and <span class="metric">90.7</span> (10M clips disjoint from target).</li>
+              <li>Six-class production occupancy mIoU improved from <span class="metric">36.46 to 71.11</span>. Pedestrian ID switches fell from <span class="metric">308 to 68</span>.</li>
+              <li>LiDAR depth-buffered per-camera visibility labels raised agreement from <span class="metric">91.19% to 94.26%</span> and cut critical misses by <span class="metric">55%</span>.</li>
+              <li>Multi-version CI builds fell from <span class="metric">2,737 s to 1,382 s</span>.</li>
             </ul>
           </details>
         </div>
@@ -545,9 +728,9 @@
           <h3>Torc Robotics (a Daimler Truck Company)</h3>
           <p class="job-title">Machine Learning Engineer / Data Scientist · Autonomous Trucking Perception, 3D Reconstruction &amp; Data Engines</p>
           <ul>
-            <li>Built an <strong class="metric">8-camera, 5 FPS</strong> cross-view tracker combining ByteTrack, motion/IoU gating, and CLIP-ReID fine-tuned on <span class="metric">100k</span> tracklets with hard-negative mining. IDF1 improved <strong class="metric">34%</strong> and ID switches per recall fell from <strong class="metric">15% to 3%</strong>, resulting in granted US patents.</li>
-            <li>Built offline factor-graph 3D reconstruction and mapping with a KISS-ICP frontend and GTSAM backend, including dynamic-point filtering, loop closure, and automated drift and perturbation regression tests.</li>
-            <li>Engineered FAISS retrieval and active-learning difficulty models over <span class="metric">278k</span> samples, cutting manual annotation effort by <strong class="metric">82%</strong> at <strong class="metric">91%</strong> auto-labeling precision. Integrated YOLOv4, SAM, BEVFusion, and DBSCAN for open-set hazard mining.</li>
+            <li>Built an <strong class="metric">8-camera, 5 FPS</strong> tracker using ByteTrack, motion/IoU gating, and CLIP-ReID fine-tuned on <span class="metric">100k</span> tracklets. Hard-negative mining helped raise IDF1 by <strong class="metric">34%</strong> and reduce ID switches per recall from <span class="metric">15% to 3%</span>.</li>
+            <li>Added dynamic-point filtering, loop closure, and automated drift and perturbation regression tests to offline 3D reconstruction.</li>
+            <li>Integrated YOLOv4, SAM, BEVFusion, and DBSCAN to mine open-set hazards for the autonomous-trucking perception data engine.</li>
           </ul>
         </div>
       </article>
@@ -605,10 +788,17 @@
       }
     }
     selectTab(byId('tab-swift'));
+    const tablist = document.querySelector('.tabs');
+    const stackedTabs = matchMedia('(max-width: 650px)');
+    function orientTabs() { tablist.setAttribute('aria-orientation', stackedTabs.matches ? 'vertical' : 'horizontal'); }
+    orientTabs();
+    stackedTabs.addEventListener('change', orientTabs);
     for (const [index, tab] of tabs.entries()) {
       tab.addEventListener('click', () => selectTab(tab));
       tab.addEventListener('keydown', event => {
-        const next = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+        const forward = stackedTabs.matches ? 'ArrowDown' : 'ArrowRight';
+        const backward = stackedTabs.matches ? 'ArrowUp' : 'ArrowLeft';
+        const next = { [forward]: (index + 1) % tabs.length, [backward]: (index + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
         if (next === undefined) return;
         event.preventDefault();
         selectTab(tabs[next]);
