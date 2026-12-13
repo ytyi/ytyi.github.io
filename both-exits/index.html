@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a Driving World Model Take Both Exits? · Tianyi Yang, Jiazhe Wang, and Jianyun Xu</title>
+  <meta name="description" content="A technical report on shortcut certificates, interaction thresholds, and observer error in counterfactual evaluation of driving world models. Read or download the 20-page report.">
+  <link rel="canonical" href="https://ytyi.github.io/both-exits/">
+  <meta name="citation_title" content="Can a Driving World Model Take Both Exits? Shortcut Certificates, Interaction Thresholds, and Observer Error">
+  <meta name="citation_author" content="Yang, Tianyi">
+  <meta name="citation_author" content="Wang, Jiazhe">
+  <meta name="citation_author" content="Xu, Jianyun">
+  <meta name="citation_publication_date" content="2026/12">
+  <meta name="citation_technical_report_institution" content="Hello Robotaxi">
+  <meta name="citation_pdf_url" content="https://ytyi.github.io/both-exits/main-v1-release.pdf">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23faf9f5'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='34'%20fill='%2323201e'%3ETY%3C/text%3E%3C/svg%3E">
+  <script>
+    try {
+      const saved = localStorage.getItem('ty-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch { /* Follow the system theme when storage is unavailable. */ }
+  </script>
+  <style>
+    @font-face { font-family: Inter; src: url("../assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    @font-face { font-family: Newsreader; src: url("../assets/fonts/newsreader-latin.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-latin.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+    :root {
+      color-scheme: light dark;
+      --paper: light-dark(#faf9f5, #181a19);
+      --ink: light-dark(#242522, #f4f2e9);
+      --secondary: light-dark(#484a45, #d2d3c9);
+      --muted: light-dark(#62655e, #acafa5);
+      --line: light-dark(#d7d5ca, #41453e);
+      --edge: light-dark(#a8a79b, #70776f);
+      --accent: light-dark(#2449a1, #9ebaff);
+      --button-text: light-dark(white, #172442);
+      --serif: Newsreader, Georgia, serif;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    h1, h2, p { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .wrap { width: min(100% - 64px, 960px); margin-inline: auto; }
+    .topbar { border-bottom: 1px solid var(--line); }
+    nav, .actions { display: flex; align-items: center; gap: 12px; }
+    nav { min-height: 56px; }
+    nav a { color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 500; }
+    nav a:hover { color: var(--accent); text-decoration: underline; }
+    .brand { margin-right: auto; font: 500 23px/1 var(--serif); letter-spacing: -.04em; }
+    .icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+    #theme { width: 34px; height: 34px; place-items: center; cursor: pointer; color: var(--ink); border: 1px solid var(--line); border-radius: 50%; background: var(--paper); }
+    #theme:not([hidden]) { display: grid; }
+    #theme:hover { color: var(--accent); border-color: var(--accent); }
+    [data-theme="dark"] .moon, .sun { display: none; }
+    [data-theme="dark"] .sun { display: block; }
+    .masthead { position: relative; padding: 55px 0 30px; }
+    .kicker { color: var(--accent); font: 500 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 21px; }
+    h1 { font: 500 clamp(42px, 5.7vw, 65px)/1.02 var(--serif); letter-spacing: -.045em; max-width: 75%; text-wrap: balance; }
+    h1 span { display: block; margin-top: 14px; font-size: .45em; line-height: 1.16; letter-spacing: -.02em; color: var(--secondary); max-width: 37ch; text-wrap: balance; }
+    .fork { width: 23%; position: absolute; top: 80px; right: 0; color: var(--accent); }
+    .authors { display: flex; flex-wrap: wrap; gap: 3px 24px; margin-top: 24px; font-size: 16px; font-weight: 500; }
+    .authors a { color: var(--ink); text-decoration-color: var(--edge); }
+    .affiliation { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .actions { flex-wrap: wrap; margin-top: 23px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 17px; font: 500 14px/1.35 var(--sans); color: var(--ink); border: 1px solid var(--edge); border-radius: 99px; text-decoration: none; }
+    .pill:hover { color: var(--accent); border-color: var(--accent); }
+    .primary { background: var(--accent); color: var(--button-text); border-color: var(--accent); }
+    .primary:hover { color: var(--button-text); text-decoration: underline; }
+    .size { font: 12px/1.5 var(--mono); color: var(--muted); }
+    .status { margin-top: 16px; font-size: 14px; color: var(--secondary); }
+    .status strong { color: var(--ink); font-weight: 600; }
+    .abstract { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 28px; border-top: 1px solid var(--line); padding: 30px 0 54px; }
+    h2 { font: 500 34px/1.2 var(--serif); letter-spacing: -.03em; }
+    .abstract p { max-width: 73ch; color: var(--secondary); }
+    .abstract p + p { margin-top: 14px; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 40px, 610px); }
+      .masthead { padding: 34px 0 24px; }
+      .fork { display: none; }
+      h1 { max-width: none; font-size: clamp(38px, 8.2vw, 50px); }
+      h1 span { font-size: 23px; margin-top: 12px; }
+      .authors { gap: 4px 15px; font-size: 15px; margin-top: 18px; }
+      .actions { gap: 10px; margin-top: 18px; }
+      .pill { padding-inline: 14px; }
+      .size { width: 100%; }
+      .status { margin-top: 12px; font-size: 13px; }
+      .abstract { grid-template-columns: 1fr; gap: 9px; padding: 20px 0 38px; }
+      .abstract p { font-size: 15px; }
+      h2 { font-size: 30px; }
+    }
+    @media print {
+      :root[data-theme], :root { color-scheme: light; }
+      .topbar, .actions { display: none; }
+      .wrap { width: 100%; }
+      .masthead { padding-top: 0; }
+      .abstract { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="wrap" aria-label="Site navigation">
+      <a class="brand" href="../">Tianyi Yang</a>
+      <a href="../#publications">All publications</a>
+      <button id="theme" type="button" aria-label="Switch theme" hidden>
+        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg>
+        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <article>
+      <header class="masthead">
+        <p class="kicker">Technical report · <time datetime="2026-12">December 2026</time></p>
+        <h1>Can a Driving World Model Take Both Exits? <span>Shortcut Certificates, Interaction Thresholds, and Observer Error</span></h1>
+        <svg class="fork" viewBox="0 0 230 212" fill="none" aria-hidden="true">
+          <g stroke="var(--edge)" stroke-width="1.3">
+            <path d="M78 205v-53C78 106 23 116 9 47M152 205v-53c0-46 55-36 69-105"/>
+            <path d="M74 25c8 27 29 33 41 49 12-16 33-22 41-49"/>
+          </g>
+          <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M115 170v-20C115 80 56 98 42 36m-7 15 7-15 13 10"/>
+            <path d="M115 150C115 80 174 98 188 36" stroke-dasharray="6 6"/>
+            <path d="m175 46 13-10 7 15"/>
+            <circle cx="115" cy="177" r="7" fill="var(--paper)"/>
+          </g>
+        </svg>
+        <p class="authors"><a href="../">Tianyi Yang</a> <span>Jiazhe Wang</span> <span>Jianyun Xu</span></p>
+        <p class="affiliation">Hello Robotaxi</p>
+        <div class="actions">
+          <a class="pill primary" href="main-v1-release.pdf">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>
+            Read PDF
+          </a>
+          <a class="pill" href="main-v1-release.pdf" download="main-v1-release.pdf">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            Download PDF
+          </a>
+          <span class="size">20 pages · 2.4 MB</span>
+        </div>
+        <p class="status"><strong>Status:</strong> Submitted to arXiv (Dec 2026); official arXiv link will be posted here upon announcement.</p>
+      </header>
+      <section class="abstract" aria-labelledby="abstract-title">
+        <h2 id="abstract-title">Abstract</h2>
+        <div>
+          <p>If a driving model takes either exit on request, did it need to see the road? A camera-blind rule solves all 60 paired histories at every travel distance from 29.67 to 82.49 metres. We test which inputs a task requires, which interactions its scores imply, and how motion is measured.</p>
+          <p>The same limit applies at both ends. Identical detections with opposite targets defeat every deterministic box-only predictor on all 70 public sites. At two night sites the fitted motion record is identical for a drive and its stationary replay, defeating every deterministic reader of that record. Between these limits we derive sharp thresholds for ruling out additive explanations and for passing all four decisions when either branch can be blocked.</p>
+          <p>Editing Vista films after generation exposes a trade-off. A temporal median reduces binary changes from 46 to 17 of 280, yet falsely rules out a monotone response to a sum at 20 sites versus 17. It eliminates 44 false crossings on 70 frozen cameras while misses on real drives rise from 3 to 9. Together, these bounds define a three-stage counterfactual identifiability audit separating channel sufficiency, decision interaction, and observer reliability.</p>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script>
+    const theme = document.getElementById('theme');
+    const root = document.documentElement;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    let followsSystem = !root.dataset.theme;
+    function setTheme(dark) {
+      root.dataset.theme = dark ? 'dark' : 'light';
+      theme.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    setTheme(followsSystem ? system.matches : root.dataset.theme === 'dark');
+    theme.hidden = false;
+    theme.addEventListener('click', () => {
+      followsSystem = false;
+      setTheme(root.dataset.theme !== 'dark');
+      try { localStorage.setItem('ty-theme', root.dataset.theme); } catch { /* Use the in-page preference. */ }
+    });
+    system.addEventListener('change', event => { if (followsSystem) setTheme(event.matches); });
+  </script>
+</body>
+</html>
