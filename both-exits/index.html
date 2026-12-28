@@ -15,109 +15,59 @@
   <meta name="citation_technical_report_institution" content="Hello Robotaxi">
   <meta name="citation_pdf_url" content="https://ytyi.github.io/both-exits/main-v1-release.pdf">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23faf9f5'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='34'%20fill='%2323201e'%3ETY%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Can a Driving World Model Take Both Exits?">
+  <meta property="og:description" content="A rule without camera images passed all 60 paired histories. Explore the shortcut, the four-way test and the observer error.">
+  <meta property="og:url" content="https://ytyi.github.io/both-exits/">
+  <meta property="og:image" content="https://ytyi.github.io/both-exits/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Can a Driving World Model Take Both Exits?">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ytyi.github.io/both-exits/preview.png">
+  <link rel="stylesheet" href="../site.css">
   <script>
     try {
-      const saved = localStorage.getItem('ty-theme');
-      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-    } catch { /* Follow the system theme when storage is unavailable. */ }
+      const storedTheme = localStorage.getItem('ty-theme');
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch { /* System colors are also available when storage is disabled. */ }
   </script>
-  <style>
-    @font-face { font-family: Inter; src: url("../assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-    @font-face { font-family: Newsreader; src: url("../assets/fonts/newsreader-latin.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
-    @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-latin.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
-    :root {
-      color-scheme: light dark;
-      --paper: light-dark(#faf9f5, #181a19);
-      --ink: light-dark(#242522, #f4f2e9);
-      --secondary: light-dark(#484a45, #d2d3c9);
-      --muted: light-dark(#62655e, #acafa5);
-      --line: light-dark(#d7d5ca, #41453e);
-      --edge: light-dark(#a8a79b, #70776f);
-      --accent: light-dark(#2449a1, #9ebaff);
-      --button-text: light-dark(white, #172442);
-      --serif: Newsreader, Georgia, serif;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, monospace;
-    }
-    :root[data-theme="light"] { color-scheme: light; }
-    :root[data-theme="dark"] { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    h1, h2, p { margin: 0; }
-    a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
-    a:hover { text-decoration-thickness: 2px; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-    .wrap { width: min(100% - 64px, 960px); margin-inline: auto; }
-    .topbar { border-bottom: 1px solid var(--line); }
-    nav, .actions { display: flex; align-items: center; gap: 12px; }
-    nav { min-height: 56px; }
-    nav a { color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 500; }
-    nav a:hover { color: var(--accent); text-decoration: underline; }
-    .brand { margin-right: auto; font: 500 23px/1 var(--serif); letter-spacing: -.04em; }
-    .icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
-    #theme { width: 34px; height: 34px; place-items: center; cursor: pointer; color: var(--ink); border: 1px solid var(--line); border-radius: 50%; background: var(--paper); }
-    #theme:not([hidden]) { display: grid; }
-    #theme:hover { color: var(--accent); border-color: var(--accent); }
-    [data-theme="dark"] .moon, .sun { display: none; }
-    [data-theme="dark"] .sun { display: block; }
-    .masthead { position: relative; padding: 55px 0 30px; }
-    .kicker { color: var(--accent); font: 500 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 21px; }
-    h1 { font: 500 clamp(42px, 5.7vw, 65px)/1.02 var(--serif); letter-spacing: -.045em; max-width: 75%; text-wrap: balance; }
-    h1 span { display: block; margin-top: 14px; font-size: .45em; line-height: 1.16; letter-spacing: -.02em; color: var(--secondary); max-width: 37ch; text-wrap: balance; }
-    .fork { width: 23%; position: absolute; top: 80px; right: 0; color: var(--accent); }
-    .authors { display: flex; flex-wrap: wrap; gap: 3px 24px; margin-top: 24px; font-size: 16px; font-weight: 500; }
-    .authors a { color: var(--ink); text-decoration-color: var(--edge); }
-    .affiliation { font-size: 14px; color: var(--muted); margin-top: 2px; }
-    .actions { flex-wrap: wrap; margin-top: 23px; }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 17px; font: 500 14px/1.35 var(--sans); color: var(--ink); border: 1px solid var(--edge); border-radius: 99px; text-decoration: none; }
-    .pill:hover { color: var(--accent); border-color: var(--accent); }
-    .primary { background: var(--accent); color: var(--button-text); border-color: var(--accent); }
-    .primary:hover { color: var(--button-text); text-decoration: underline; }
-    .size { font: 12px/1.5 var(--mono); color: var(--muted); }
-    .status { margin-top: 16px; font: 500 14px/1.5 var(--mono); }
-    .abstract { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 28px; border-top: 1px solid var(--line); padding: 30px 0 54px; }
-    h2 { font: 500 34px/1.2 var(--serif); letter-spacing: -.03em; }
-    .abstract p { max-width: 73ch; color: var(--secondary); }
-    .abstract p + p { margin-top: 14px; }
-    @media (max-width: 760px) {
-      .wrap { width: min(100% - 40px, 610px); }
-      .masthead { padding: 34px 0 24px; }
-      .fork { display: none; }
-      h1 { max-width: none; font-size: clamp(38px, 8.2vw, 50px); }
-      h1 span { font-size: 23px; margin-top: 12px; }
-      .authors { gap: 4px 15px; font-size: 15px; margin-top: 18px; }
-      .actions { gap: 10px; margin-top: 18px; }
-      .pill { padding-inline: 14px; }
-      .size { width: 100%; }
-      .status { margin-top: 12px; font-size: 13px; }
-      .abstract { grid-template-columns: 1fr; gap: 9px; padding: 20px 0 38px; }
-      .abstract p { font-size: 15px; }
-      h2 { font-size: 30px; }
-    }
-    @media print {
-      :root[data-theme], :root { color-scheme: light; }
-      .topbar, .actions { display: none; }
-      .wrap { width: 100%; }
-      .masthead { padding-top: 0; }
-      .abstract { display: block; }
-    }
-  </style>
+  <script defer src="../site.js"></script>
 </head>
-<body>
+<body id="top" class="report">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 6.5h17m-17 5.5h17m-17 5.5h17"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+      <symbol id="i-cv" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+    </defs>
+  </svg>
   <header class="topbar">
-    <nav class="wrap" aria-label="Site navigation">
+    <div class="wrap nav">
       <a class="brand" href="../">Tianyi Yang</a>
-      <a href="../#publications">All publications</a>
-      <button id="theme" type="button" aria-label="Switch theme" hidden>
-        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg>
-        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+      <nav class="navlinks" id="section-links" aria-label="Sections">
+        <a href="#certificate">Shortcut</a>
+        <a href="#interaction">Interaction</a>
+        <a href="#observer">Observer</a>
+        <a href="#reproduce">Reproducibility</a>
+      </nav>
+      <a class="nav-cv" href="../#publications">Publications <span aria-hidden="true">↗</span></a>
+      <button class="tool js-only" id="theme" type="button" aria-label="Switch to dark theme">
+        <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
       </button>
-    </nav>
+      <button class="tool js-only" id="menu" type="button" aria-controls="section-links" aria-expanded="false" aria-label="Navigation menu">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
   </header>
-  <main class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
     <article>
       <header class="masthead">
-        <p class="kicker">Technical report · <time datetime="2026-12">December 2026</time></p>
+        <p class="eyebrow">Technical report · <time datetime="2026-12">December 2026</time></p>
         <h1>Can a Driving World Model Take Both Exits? <span>Shortcut Certificates, Interaction Thresholds, and Observer Error</span></h1>
         <svg class="fork" viewBox="0 0 230 212" fill="none" aria-hidden="true">
           <g stroke="var(--edge)" stroke-width="1.3">
@@ -131,22 +81,233 @@
             <circle cx="115" cy="177" r="7" fill="var(--paper)"/>
           </g>
         </svg>
-        <p class="authors"><a href="../">Tianyi Yang</a> <span>Jiazhe Wang</span> <span>Jianyun Xu</span></p>
+        <p class="byline"><a href="../">Tianyi Yang</a> <span>Jiazhe Wang</span> <span>Jianyun Xu</span></p>
         <p class="affiliation">Hello Robotaxi</p>
-        <div class="actions">
-          <a class="pill primary" href="https://arxiv.org/pdf/2612.20678">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>
-            Read PDF
-          </a>
-          <a class="pill" href="main-v1-release.pdf" download="main-v1-release.pdf">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-            Download PDF
-          </a>
-          <span class="size">20 pages · 2.4 MB</span>
+        <div class="actions report-actions">
+          <a class="pill primary" href="https://arxiv.org/abs/2612.20678">arXiv:2612.20678 <span aria-hidden="true">↗</span></a>
+          <a class="pill" href="https://arxiv.org/pdf/2612.20678">Read PDF</a>
+          <a class="pill" href="main-v1-release.pdf" download="main-v1-release.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+          <details class="bib"><summary class="pill">BibTeX</summary>
+            <div class="drawer"><pre><code id="bib-both-exits">@misc{yang2026bothexits,
+  title       = {Can a Driving World Model Take Both Exits? Shortcut Certificates, Interaction Thresholds, and Observer Error},
+  author      = {Yang, Tianyi and Wang, Jiazhe and Xu, Jianyun},
+  year        = {2026},
+  month       = dec,
+  eprint      = {2612.20678},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url         = {https://arxiv.org/abs/2612.20678}
+}</code></pre><button type="button" class="pill js-only" data-copy="bib-both-exits">Copy BibTeX</button></div>
+          </details>
         </div>
-        <p class="status"><a href="https://arxiv.org/abs/2612.20678">arXiv:2612.20678</a> [cs.CV]</p>
+        <p class="paper-size">20 pages · 2.4 MB · cs.CV, cs.LG, cs.RO</p>
       </header>
-      <section class="abstract" aria-labelledby="abstract-title">
+
+      <nav class="jump" aria-label="Report sections">
+        <a href="#certificate">Route shortcut</a>
+        <a href="#interaction">Four-way test</a>
+        <a href="#observer">Observer error</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#reproduce">Reproducibility</a>
+      </nav>
+      <section class="feature study-section" id="certificate" aria-labelledby="cert-title">
+        <div class="narrative">
+          <p class="eyebrow">Channel sufficiency</p>
+          <h2 id="cert-title">A perfect score without a camera</h2>
+          <p>We replayed two approaches at each of 30 held-out junctions. For each approach, the model had to take either legal exit on request. Both requests had to pass for that history to count.</p>
+          <p>A simple rule follows the requested polyline for a fixed distance. It uses no images, speed or recorded future. At 30 m it passed all 60 pairs, yet its mean endpoint error on the recorded drive was the largest of the three shown.</p>
+          <p>We chose 30 m retrospectively. To test whether that one choice explained the result, we proved a whole interval works. Move the endpoint along both routes to see the guarantee.</p>
+          <p class="takeaway">This test can establish route following. A perfect score alone cannot establish use of visual evidence.</p>
+        </div>
+        <div class="evidence">
+          <figure class="experiment certificate" aria-labelledby="distance-label">
+            <div class="route-sim js-only">
+              <div class="fork-map">
+                <svg viewBox="0 0 270 142" role="img" aria-label="Schematic. From one approach the route-only rule follows each of two requests for the same chosen distance.">
+                  <defs>
+                    <pattern id="paper-grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="var(--line)" stroke-width=".7"/></pattern>
+                    <path id="north" d="M18 71H67C117 71 124 27 193 27H250"/>
+                    <path id="south" d="M18 71H67C117 71 124 115 193 115H250"/>
+                  </defs>
+                  <rect width="270" height="142" fill="url(#paper-grid)" opacity=".62"/>
+                  <g fill="none" stroke="var(--edge)" stroke-width="32"><use href="#north"/><use href="#south"/></g>
+                  <g fill="none" stroke="var(--paper)" stroke-width="30"><use href="#north"/><use href="#south"/></g>
+                  <g fill="none" stroke="var(--edge)" stroke-dasharray="5 5" stroke-width="1.4"><use href="#north"/><use href="#south"/></g>
+                  <g fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round">
+                    <use class="travel" href="#north"/><use class="travel" href="#south"/>
+                    <path d="m243 22 7 5-7 5m0 78 7 5-7 5" stroke-width="1.7"/>
+                  </g>
+                  <g transform="translate(13 64)" fill="var(--ink)">
+                    <rect width="25" height="14" rx="4"/>
+                    <path fill="var(--paper)" d="M16 2h4v10h-4zM5 2h3v10H5z"/>
+                  </g>
+                  <g fill="var(--accent)" stroke="var(--paper)" stroke-width="2">
+                    <circle class="endpoint" r="6"/><circle class="endpoint" r="6"/>
+                  </g>
+                </svg>
+                <span>Schematic</span>
+              </div>
+              <div class="reading">
+                <span>Paired histories</span>
+                <output id="passed" for="distance">60 / 60</output>
+                <span>Camera input: none</span>
+              </div>
+            </div>
+            <div class="range-head">
+              <span id="distance-label">Route-only travel distance</span>
+              <output id="metres" class="js-only" for="distance">30.00 m</output>
+            </div>
+            <div class="distance-scale js-only">
+              <input id="distance" type="range" min="0" max="90" step="0.01" value="30" aria-labelledby="distance-label" aria-describedby="range-note">
+              <div class="scale-marks" aria-hidden="true"><span>0</span><span>29.67</span><span>82.49</span><span>90</span></div>
+            </div>
+            <figcaption id="range-note">The proof covers 29.67–82.49 m. No score is inferred outside this interval.</figcaption>
+            <table class="exits-table">
+              <caption>60 histories · 30 held-out junctions · Private panel · <a href="https://arxiv.org/html/2612.20678v1#S2.T1">Table 1</a></caption>
+              <thead><tr><th scope="col">Predictor</th><th scope="col">Pairs passed ↑</th><th scope="col">Factual error ↓</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Route only, 30 m</th><td><strong>60/60</strong></td><td>7.81 m</td></tr>
+                <tr><th scope="row">Native model</th><td>0/60</td><td>4.52 m</td></tr>
+                <tr><th scope="row">Steered model</th><td>16/60</td><td><strong>3.66 m</strong></td></tr>
+              </tbody>
+            </table>
+          </figure>
+        </div>
+        <details class="wide-note">
+          <summary>How can an entire interval be certified?</summary>
+          <div class="note-grid">
+            <div>
+              <h3>Measure the slack</h3>
+              <p>At route distance <i>s</i>, let <i>a</i> be the distance to the requested exit. Let <i>b</i> be the smaller distance to the other exit and the incoming road. A pass requires <i>a</i> ≤ 4 m and <i>b</i> − <i>a</i> ≥ 1.5 m.</p>
+              <p class="formula">h(s) = min(4 − a, (b − a − 1.5) / 2)</p>
+            </div>
+            <div>
+              <h3>Cover the gaps between samples</h3>
+              <p>Along a route parametrized by length, this slack changes by at most one metre per metre travelled. For each request, if h(l) + h(r) ≥ r − l, the whole interval [l, r] passes. Subdividing undecided intervals gives a common sufficient range, rounded inward.</p>
+              <p>On a separate panel of 70 expanded public nuScenes starts, the certified range was 12.76–14.87 m. The original 32 public starts had no common range. <a href="https://arxiv.org/html/2612.20678v1#S2.SS2">Proposition 1</a></p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="feature study-section" id="interaction" aria-labelledby="interaction-title">
+        <div class="narrative">
+          <p class="eyebrow">Decision interaction</p>
+          <h2 id="interaction-title">When does the scene matter?</h2>
+          <p>Keep both route commands fixed, then move a bus from one branch to the other. A driver should wait when the requested path is blocked and proceed when the other path is blocked.</p>
+          <p>Following every request fails twice. Stopping for every bus also fails twice. Changing just the command or just the obstruction should reverse the decision.</p>
+          <p class="takeaway">A model can respond to both cues and still miss the decision threshold. The four signs must hold together for the same history.</p>
+        </div>
+        <div class="evidence experiment matrix-demo">
+          <h3>Four decisions, one history</h3>
+          <p class="caption">Select a cell to see the required action. This schematic shows the test targets.</p>
+          <table class="matrix">
+            <thead><tr><th scope="col">Obstruction</th><th scope="col">Request straight</th><th scope="col">Request turn</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Straight blocked</th>
+                <td><button type="button" disabled data-block="straight" data-request="straight" aria-label="Straight blocked, request straight: wait" aria-pressed="true">WAIT</button></td>
+                <td><button type="button" disabled data-block="straight" data-request="turn" aria-label="Straight blocked, request turn: go" aria-pressed="false">GO</button></td>
+              </tr>
+              <tr><th scope="row">Turn blocked</th>
+                <td><button type="button" disabled data-block="turn" data-request="straight" aria-label="Turn blocked, request straight: go" aria-pressed="false">GO</button></td>
+                <td><button type="button" disabled data-block="turn" data-request="turn" aria-label="Turn blocked, request turn: wait" aria-pressed="false">WAIT</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="scene-result js-only">
+            <svg viewBox="0 0 230 140" class="junction" role="img" aria-label="Overhead diagram of the selected route and the bus blocking one branch.">
+              <g fill="none">
+                <path d="M12 104H220M68 104C138 104 146 75 146 8" stroke="var(--edge)" stroke-width="36"/>
+                <path d="M12 104H220M68 104C138 104 146 75 146 8" stroke="var(--paper)" stroke-width="34"/>
+                <path d="M12 104H220M68 104C138 104 146 75 146 8" stroke="var(--edge)" stroke-width="1.6" stroke-dasharray="5 5"/>
+                <path id="requested-path" d="M28 104H213" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <g fill="var(--accent)"><rect x="17" y="96" width="27" height="16" rx="4"/><rect fill="var(--paper)" x="33" y="98" width="5" height="12"/></g>
+              <g id="blocker" transform="translate(185 104)">
+                <rect x="-18" y="-11" width="36" height="22" rx="3" fill="var(--ink)"/>
+                <g fill="var(--paper)"><rect x="-13" y="-7" width="5" height="14"/><rect x="-3" y="-7" width="5" height="14"/><rect x="7" y="-7" width="5" height="14"/></g>
+              </g>
+              <path id="stop-line" d="M142 90V118" stroke="var(--accent)" stroke-width="4"/>
+            </svg>
+            <p id="action-result" aria-live="polite"></p>
+          </div>
+        </div>
+        <details class="wide-note">
+          <summary>What Theorem 1 separates</summary>
+          <div class="note-grid">
+            <div>
+              <h3>Interaction versus an additive shortcut</h3>
+              <p>Let the signed score <i>Y</i> be peak forward displacement minus the decision line. Code straight blocked as r = +1 and turn blocked as r = −1. Code a turn request as c = +1 and straight as c = −1. The target sign is rc.</p>
+              <p class="formula">Y(r,c) = u + Pr + Qc + Jrc</p>
+              <p>Any nonzero interaction J rules out a purely additive table. To exclude every nondecreasing transformation of a sum, the stricter condition is |J| &gt; min(|P|, |Q|).</p>
+            </div>
+            <div>
+              <h3>A movable line versus the actual line</h3>
+              <p>Some common threshold separates all four targets exactly when J &gt; max(|P|, |Q|). At the prescribed line, each of the four signed margins rcY(r,c) must be strictly positive. A zero is a failure.</p>
+              <p>On a synthetic example with u = 2, P = Q = 0 and J = 1, the scores are 1 and 3. A threshold of 2 separates them. At zero, every decision is go.</p>
+              <a href="https://arxiv.org/html/2612.20678v1#Thmtheorem1">Theorem 1 and proof <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="feature study-section" id="observer" aria-labelledby="observer-title">
+        <div class="narrative">
+          <p class="eyebrow">Observer error</p>
+          <h2 id="observer-title">One forecast. Two verdicts.</h2>
+          <p>We generated a Vista rollout once. Then we added a bus to the frames shown to the motion estimator. The generator never saw the bus. Only the observer’s input changed.</p>
+          <p>For the straight request in scene 0744, estimated displacement fell from <strong>9.42 m to 0.80 m</strong>, crossing the 5.20 m decision line. The same underlying forecast received opposite labels.</p>
+          <p class="takeaway">At least one estimate must be wrong by 4.31 m or more. This comparison alone cannot tell us which one.</p>
+        </div>
+        <figure class="experiment evidence observer-demo">
+          <div class="switch js-only" role="group" aria-label="Input shown to the motion estimator">
+            <button type="button" aria-pressed="true" data-edit="original">Original</button>
+            <button type="button" aria-pressed="false" data-edit="bus">Bus added after generation</button>
+          </div>
+          <svg class="road-scene" viewBox="0 0 420 156" role="img" aria-label="Illustrative street scene shown to the observer, with an optional bus overlay.">
+            <path fill="var(--wash)" d="M0 0H420V156H0Z"/>
+            <g fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2">
+              <path d="M0 16H44V77H0M44 16L91 47V78L44 77ZM91 50H125V78H91M125 50L153 64V77H125ZM420 27H365V77H420M365 27L320 54V78L365 77ZM320 58H276V78H320Z"/>
+              <path d="M175 76 28 156H392L245 76Z"/>
+            </g>
+            <g fill="none" stroke="var(--edge)" stroke-width="1.5">
+              <path d="M0 77H420M18 77V36H42M139 80V53H152M289 78V49H302M387 97V34H367"/>
+              <path d="M187 79 96 156M233 79 324 156" stroke-dasharray="9 8"/>
+              <path d="M345 49v18M336 55v11M103 60v10M116 60v10M60 40v28M75 49v20"/>
+            </g>
+            <path d="M210 80V156" fill="none" stroke="var(--accent)" stroke-dasharray="10 10" stroke-width="3"/>
+            <g id="bus-overlay" visibility="hidden">
+              <g fill="var(--ink)"><rect x="118" y="37" width="181" height="96" rx="8"/><rect x="126" y="121" width="19" height="23" rx="4"/><rect x="272" y="121" width="19" height="23" rx="4"/></g>
+              <rect x="126" y="45" width="165" height="47" rx="3" fill="var(--paper)"/>
+              <path d="M209 45V93" stroke="var(--ink)" stroke-width="5"/>
+              <rect x="126" y="100" width="165" height="9" fill="var(--accent)"/>
+              <g fill="var(--paper)"><rect x="129" y="116" width="25" height="6"/><rect x="263" y="116" width="25" height="6"/></g>
+            </g>
+          </svg>
+          <div class="observer-readout js-only" aria-live="polite"><span>Measured travel</span><strong id="verdict">9.42 m · GO</strong></div>
+          <div class="meter js-only" aria-hidden="true"><span id="travel-bar"></span><b></b></div>
+          <div class="meter-legend js-only"><span>0 m</span><span>5.20 m line</span><span>10 m</span></div>
+          <figcaption>Scene 0744 · Schematic illustration with the measurements reported in <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Figure 5</a>.</figcaption>
+        </figure>
+        <div class="feature-more trade">
+          <div>
+            <h3>A repair with a cost</h3>
+            <p>A temporal median removed all 44 false crossings on the frozen-camera controls. It also missed six more real crossings. The net loss occurred at night.</p>
+            <p>The frozen images are constructed controls. They establish a possible failure mode without estimating how often it occurs in traffic.</p>
+          </div>
+          <table>
+            <caption>Observer comparison · <a href="https://arxiv.org/html/2612.20678v1#A6.T5">Table 5</a></caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col">Central fit</th><th scope="col">Time median</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">False crossings, frozen camera</th><td>44/70</td><td><strong>0/70</strong></td></tr>
+              <tr><th scope="row">Missed real crossings</th><td><strong>3/54</strong></td><td>9/54</td></tr>
+              <tr><th scope="row">Verdict flips after display edits</th><td>46/280</td><td>17/280</td></tr>
+              <tr><th scope="row">False exclusions of a monotone sum</th><td>17/70</td><td>20/70</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="section abstract" id="abstract" aria-labelledby="abstract-title">
         <h2 id="abstract-title">Abstract</h2>
         <div>
           <p>If a driving model takes either exit on request, did it need to see the road? A camera-blind rule solves all 60 paired histories at every travel distance from 29.67 to 82.49 metres. We test which inputs a task requires, which interactions its scores imply, and how motion is measured.</p>
@@ -154,25 +315,28 @@
           <p>Editing Vista films after generation exposes a trade-off. A temporal median reduces binary changes from 46 to 17 of 280, yet falsely rules out a monotone response to a sum at 20 sites versus 17. It eliminates 44 false crossings on 70 frozen cameras while misses on real drives rise from 3 to 9. Together, these bounds define a three-stage counterfactual identifiability audit separating channel sufficiency, decision interaction, and observer reliability.</p>
         </div>
       </section>
+      <section class="section access" id="reproduce" aria-labelledby="access-title">
+        <h2 id="access-title">Reproducibility &amp; Data Access</h2>
+        <p>Run the <a href="audit_demo.py" download>standalone Python demo</a> with <code>python3 audit_demo.py</code>. It uses synthetic geometry and four-cell score tables to illustrate the interval proof, the thresholds and an observer-error bound. The numerical results on this page come from the paper.</p>
+        <dl class="access-list">
+          <div><dt>Proofs and protocols</dt><dd><a href="https://arxiv.org/html/2612.20678v1#S2">Channel sufficiency</a>, <a href="https://arxiv.org/html/2612.20678v1#S3">interaction thresholds</a> and <a href="https://arxiv.org/html/2612.20678v1#S6">observer controls</a> are documented in the paper.</dd></div>
+          <div><dt>Public-scene experiments</dt><dd>Rebuilding image edits and reference poses requires a separate <a href="https://www.nuscenes.org/nuscenes">nuScenes</a> copy. Generating forecasts requires the relevant model weights and data.</dd></div>
+          <div><dt>Original experiments</dt><dd>The <a href="main-v1-release.pdf#page=14">paper’s access note</a> describes the original companion materials. The Python example here is an independent teaching demo. Raw proprietary footage is restricted.</dd></div>
+        </dl>
+      </section>
     </article>
   </main>
-  <script>
-    const theme = document.getElementById('theme');
-    const root = document.documentElement;
-    const system = matchMedia('(prefers-color-scheme: dark)');
-    let followsSystem = !root.dataset.theme;
-    function setTheme(dark) {
-      root.dataset.theme = dark ? 'dark' : 'light';
-      theme.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    }
-    setTheme(followsSystem ? system.matches : root.dataset.theme === 'dark');
-    theme.hidden = false;
-    theme.addEventListener('click', () => {
-      followsSystem = false;
-      setTheme(root.dataset.theme !== 'dark');
-      try { localStorage.setItem('ty-theme', root.dataset.theme); } catch { /* Use the in-page preference. */ }
-    });
-    system.addEventListener('change', event => { if (followsSystem) setTheme(event.matches); });
-  </script>
+  <footer id="contact">
+    <div class="wrap">
+      <a class="email" href="mailto:jackyty@umich.edu">jackyty@umich.edu</a>
+      <div class="inline-links">
+        <a href="https://scholar.google.com/citations?user=sKTV1l4AAAAJ&amp;hl=en">Google Scholar</a>
+        <a href="https://www.linkedin.com/in/tianyi-yang-1900471b2/">LinkedIn</a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+    <div class="wrap credit">© 2026 Tianyi Yang · Last updated December 2026 · Hosted on GitHub Pages</div>
+  </footer>
+  <div class="toast" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
