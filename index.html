@@ -9,15 +9,17 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='10'%20fill='%23faf9f5'/%3E%3Ctext%20x='32'%20y='44'%20text-anchor='middle'%20font-family='Georgia,serif'%20font-size='34'%20fill='%2323201e'%3ETY%3C/text%3E%3C/svg%3E">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Tianyi Yang · World Models &amp; Robot Learning">
-  <meta property="og:description" content="What does a correct action tell us about the evidence a robot used? Explore my work on counterfactual evaluation and real-time control.">
+  <meta property="og:description" content="Can a robot make the right move for the wrong reason? Watch a 30-second overview of Both Exits, SWIFT and HelloWorld.">
   <meta property="og:url" content="https://ytyi.github.io/">
-  <meta property="og:image" content="https://ytyi.github.io/preview.png">
+  <meta property="og:image" content="https://ytyi.github.io/preview.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Tianyi Yang · World Models &amp; Robot Learning">
+  <meta property="og:image:alt" content="Tianyi Yang. A bus added after video generation changes estimated motion from 9.42 to 0.80 metres.">
+  <link rel="preload" as="image" href="media/original-1.webp">
+  <link rel="preload" as="image" href="media/bus-1.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://ytyi.github.io/preview.png">
-  <link rel="stylesheet" href="site.css">
+  <meta name="twitter:image" content="https://ytyi.github.io/preview.png?v=2">
+  <link rel="stylesheet" href="site.css?v=visuals-1">
   <script>
     try {
       const storedTheme = localStorage.getItem('ty-theme');
@@ -25,7 +27,7 @@
         ? storedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch { /* System colors are also available when storage is disabled. */ }
   </script>
-  <script defer src="site.js"></script>
+  <script defer src="site.js?v=visuals-1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -50,7 +52,8 @@
     <div class="wrap nav">
       <a class="brand" href="#top">Tianyi Yang</a>
       <nav class="navlinks" id="section-links" aria-label="Sections">
-        <a href="#research">Research</a>
+        <a href="#research">Demos</a>
+        <a href="#experiments">Research</a>
         <a href="#questions">Questions</a>
         <a href="#publications">Publications</a>
         <a href="#scaling">Systems</a>
@@ -79,30 +82,168 @@
         </div>
       </figure>
       <div class="bio">
-        <p class="lead">If a driving model takes either exit on request, did it need to see the road?</p>
-        <p>In my first-author paper, <a href="both-exits/">Both Exits</a>, I built a rule that passed all 60 pairs of exit requests without a single camera image. In <a href="#swift">SWIFT</a>, I tested how a planner uses live images as its predictions age.</p>
-        <p>I’m a research engineer at <strong>Hello Robotaxi</strong>. I previously worked at Torc Robotics and earned my M.S. at the University of Michigan.</p>
+        <p class="lead">Can a robot make the right move for the wrong reason?</p>
+        <p>Research engineer at <strong>Hello Robotaxi</strong> · <span class="past">Previously at Torc Robotics · </span>M.S., University of Michigan</p>
       </div>
       <div class="actions hero-links" role="group" aria-label="Research and contact">
-        <a class="pill primary" href="both-exits/">Both Exits <span aria-hidden="true">↗</span></a>
-        <a class="pill" href="#swift">SWIFT <span aria-hidden="true">↓</span></a>
+        <a class="pill primary watch" href="media/research.mp4" id="watch-film">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 1.5 14 8 3 14.5Z" fill="currentColor"/></svg>
+          Watch 30 s
+        </a>
         <a class="pill" href="assets/Tianyi_Yang_PhD_CV.pdf" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a>
-        <a class="pill" href="https://scholar.google.com/citations?user=sKTV1l4AAAAJ&amp;hl=en">Google Scholar</a>
-        <a class="pill" href="mailto:jackyty@umich.edu"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email</a>
+        <a class="pill" href="https://scholar.google.com/citations?user=sKTV1l4AAAAJ&amp;hl=en" aria-label="Google Scholar"><span><span class="google">Google </span>Scholar</span></a>
+        <a class="pill" href="mailto:jackyty@umich.edu">Email</a>
       </div>
       <p class="print-only">jackyty@umich.edu · Shanghai, China</p>
     </header>
 
-    <section class="section research" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">Selected Research</h2>
+    <section class="showcase" id="research" aria-label="Selected research demonstrations">
+      <div class="projects js-only" role="tablist" aria-label="Choose a research project">
+        <button type="button" id="tab-exits" role="tab" aria-controls="demo-exits" aria-selected="true">
+          <img src="media/bus-1.webp" width="528" height="298" alt="">
+          <span>Both Exits<small>Counterfactual tests</small></span>
+        </button>
+        <button type="button" id="tab-plans" role="tab" aria-controls="demo-swift" aria-selected="false" tabindex="-1">
+          <img src="media/plan-turn.webp" width="1056" height="594" alt="">
+          <span>SWIFT<small>Real-time planning</small></span>
+        </button>
+        <button type="button" id="tab-generation" role="tab" aria-controls="demo-helloworld" aria-selected="false" tabindex="-1">
+          <img src="media/pose-pair.webp" width="1280" height="342" alt="">
+          <span>HelloWorld<small>Video generation</small></span>
+        </button>
+      </div>
+
+      <div class="showcase-panel" id="demo-exits" role="tabpanel" aria-labelledby="tab-exits" tabindex="0">
+        <div class="story">
+          <p class="eyebrow"><a href="both-exits/">Both Exits</a> · First author</p>
+          <h2>The model never saw this bus.</h2>
+          <p>I added a bus <strong>after</strong> the model generated the video. Only the evaluator saw it. Its estimate of how far the car moved fell from 9.42 m to 0.80 m.</p>
+          <p>Across the study, edits after generation flipped <strong>46 of 280 decisions</strong> from go to wait.</p>
+          <div class="inline-links"><a href="both-exits/#observer">Drag to compare <span aria-hidden="true">↗</span></a><a href="#exits-study">Try the 60/60 rule</a><a href="https://arxiv.org/abs/2612.20678">Paper</a></div>
+        </div>
+        <figure class="comparison media-box" data-frames="exits">
+          <div class="paired">
+            <div class="sample go">
+              <p>Original forecast</p>
+              <img data-series="original" src="media/original-1.webp" width="528" height="298" alt="Unedited Vista forecast of an urban road, sampled at 1 second.">
+              <div class="judgment"><strong>9.42 m</strong><span>GO</span></div>
+              <div class="threshold" aria-hidden="true"><i style="width:94.2%"></i></div>
+            </div>
+            <div class="sample wait">
+              <p>Same forecast + bus</p>
+              <img data-series="bus" src="media/bus-1.webp" width="528" height="298" alt="The same frame at 1 second with a bus added in front of the camera.">
+              <div class="judgment"><strong>0.80 m</strong><span>WAIT</span></div>
+              <div class="threshold" aria-hidden="true"><i style="width:8%"></i></div>
+            </div>
+          </div>
+          <div class="media-tools">
+            <div class="frame-choice js-only" role="group" aria-label="View synchronized samples from the forecast">
+              <span>Frame</span>
+              <button type="button" data-frame="0" aria-pressed="false">0 s</button>
+              <button type="button" data-frame="1" aria-pressed="true">1 s</button>
+              <button type="button" data-frame="2" aria-pressed="false">2 s</button>
+            </div>
+            <span class="scale-note">Full-clip estimates · 5.20 m line</span>
+          </div>
+          <figcaption>Vista · Scene 0744 · <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Fig. 5</a> · <a href="#sources">Image credits</a></figcaption>
+        </figure>
+      </div>
+
+      <div class="showcase-panel" id="demo-swift" role="tabpanel" aria-labelledby="tab-plans" tabindex="0">
+        <div class="story">
+          <p class="eyebrow"><a href="https://arxiv.org/abs/2611.23813">SWIFT</a> · Second author</p>
+          <h2>How long can a planner wait?</h2>
+          <p>I co-designed SWIFT. It uses live images to choose a path while a second GPU updates the world model’s prediction.</p>
+          <p>On scored NAVSIM, foreground wait fell from <strong>927.6 ms</strong> on one H20 to <strong>198.4 ms</strong> on two. I tested how much the planner relied on live images.</p>
+          <div class="inline-links"><a href="#crossing">View crossing</a><a href="#diagnostics">Mask vision</a><a href="#cost">GPU cost</a><a href="https://arxiv.org/abs/2611.23813">Paper</a></div>
+        </div>
+        <figure class="plans media-box" data-frames="plans">
+          <img data-series="plan" src="media/plan-turn.webp" width="1056" height="594" alt="Right turn with a fan of green candidate paths and the red recorded path." loading="lazy">
+          <div class="media-tools">
+            <div class="frame-choice js-only" role="group" aria-label="NAVSIM example">
+              <button type="button" data-frame="turn" aria-pressed="true">Turn</button>
+              <button type="button" data-frame="junction" aria-pressed="false">Junction</button>
+              <button type="button" data-frame="straight" aria-pressed="false">Straight</button>
+            </div>
+            <span class="plan-key"><span>Candidates</span><span>Recorded</span></span>
+          </div>
+          <figcaption>NAVSIM · Brighter green means a higher score. <a href="#verification">How paths rank</a> · <a href="https://arxiv.org/html/2611.23813v1#S4.F7">Fig. 7</a> · <a href="#sources">Credits</a></figcaption>
+        </figure>
+      </div>
+
+      <div class="showcase-panel" id="demo-helloworld" role="tabpanel" aria-labelledby="tab-generation" tabindex="0">
+        <div class="story">
+          <p class="eyebrow"><a href="https://helloworld-4d.github.io/">HelloWorld</a> · Co-author</p>
+          <h2>One start, two futures.</h2>
+          <p>The two videos start at the same intersection. We asked the model to turn left in one and go straight in the other. Green shows the requested path.</p>
+          <p>I worked on <strong>multi-camera data balancing, quality checks and pretraining infrastructure</strong> for the team’s driving world model.</p>
+          <div class="inline-links"><a href="https://helloworld-4d.github.io/#results">All seven views <span aria-hidden="true">↗</span></a><a href="https://arxiv.org/abs/2609.28931">Paper</a></div>
+        </div>
+        <figure class="generation media-box">
+          <div class="paired-labels"><span>Turn left</span><span>Go straight</span></div>
+          <video id="pose-pair" controls playsinline muted preload="none" width="1280" height="342" poster="media/pose-pair.webp" aria-label="Eight-second comparison of two generated front camera views from a shared start" aria-describedby="pose-caption">
+            <source src="media/pose-pair.mp4" type="video/mp4">
+            <a href="media/pose-pair.mp4">Open the two generated drives</a>
+          </video>
+          <div class="transport js-only">
+            <button class="text-control" id="pose-play" type="button" aria-controls="pose-pair">Play 8 s</button>
+            <input type="range" min="0" max="8" value="0" step="0.1" id="pose-time" aria-label="Seek through both generated views">
+            <output id="pose-clock" for="pose-time" aria-live="off">0.0 s</output>
+            <a href="media/pose-pair.mp4" aria-label="Open both views as a full-size clip">Enlarge <span aria-hidden="true">↗</span></a>
+          </div>
+          <figcaption id="pose-caption">Generated front views · 8 s · <a href="https://helloworld-4d.github.io/#results">Team demo</a>. These clips test pose control. They are separate from the Both Exits evaluation.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <dialog id="film-dialog" aria-labelledby="film-title">
+      <div class="film-head">
+        <h2 id="film-title">Three projects in 30 seconds</h2>
+        <button type="button" class="tool" aria-label="Close video" autofocus>×</button>
+      </div>
+      <video id="research-film" controls playsinline muted preload="none" width="1280" height="720" data-poster="media/film-cover.webp" aria-label="Research overview with on-screen English text" aria-describedby="film-description">
+        <source src="media/research.mp4" type="video/mp4">
+        <a href="media/research.mp4">Open research video</a>
+      </video>
+      <div class="transport js-only">
+        <button class="text-control" id="film-play" type="button" aria-controls="research-film">Play</button>
+        <input type="range" min="0" max="30" value="0" step="0.1" id="film-time" aria-label="Seek through the 30-second overview">
+        <output id="film-clock" for="film-time" aria-live="off">0:00</output>
+        <a href="media/research.mp4" aria-label="Open the overview at full size">Enlarge <span aria-hidden="true">↗</span></a>
+      </div>
+      <div id="film-caption" aria-live="off">
+        <p data-cue="0">Only the evaluator saw the added bus. Its estimate fell from <strong>9.42 m (GO)</strong> to <strong>0.80 m (WAIT)</strong>.</p>
+        <p data-cue="6" hidden>My rule saw no images. It passed <strong>60 of 60 pairs</strong> but missed the recorded endpoint by 7.81 m on average.</p>
+        <p data-cue="11" hidden>I co-designed SWIFT. Foreground wait fell from <strong>927.6 ms on one H20 to 198.4 ms on two</strong>. The two GPUs used 578.7 ms per decision on average.</p>
+        <p data-cue="16" hidden>As predictions aged from 1.0 to 1.5 s, scores barely changed. Masking live views cost <strong>1.7, then 3.1 points</strong>.</p>
+        <p data-cue="22" hidden>Same start, different requested paths in green. I worked on <strong>data quality and pretraining</strong> for the team’s world model.</p>
+      </div>
+      <div class="chapters" role="group" aria-label="Jump to a project in the video">
+        <button type="button" data-start="0">0:00 Both Exits</button>
+        <button type="button" data-start="11">0:11 SWIFT</button>
+        <button type="button" data-start="22">0:22 HelloWorld</button>
+      </div>
+      <details>
+        <summary>Transcript &amp; sources</summary>
+        <div id="film-description">
+          <p><strong>Both Exits.</strong> A bus added after generation changed estimated travel from 9.42 m to 0.80 m. The decision line was 5.20 m. In a separate test, my route-only rule passed all 60 pairs but had the largest recorded endpoint error among the three predictors shown. <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Fig. 5</a> and <a href="https://arxiv.org/html/2612.20678v1#S2.T1">Table 1</a>.</p>
+          <p><strong>SWIFT.</strong> The asynchronous planner reduced foreground wait from 927.6 to 198.4 ms with a second H20. In a separate fixed-weight test, increasing context age from 1.0 to 1.5 s increased the masking cost from 1.7 to 3.1 PDMS. <a href="https://arxiv.org/html/2611.23813v1#S4.F7">Fig. 7</a> and <a href="https://arxiv.org/html/2611.23813v1#S4.T11">Table 11</a> and <a href="https://arxiv.org/html/2611.23813v1#S4.T20">Table 20</a>.</p>
+          <p><strong>HelloWorld.</strong> Two generated views begin at the same intersection. The left view turns left while the right continues straight. I contributed to data curation and pretraining. <a href="https://helloworld-4d.github.io/#results">Team demo</a>.</p>
+          <p>The first two chapters use published stills and measurements. The final eight seconds show synchronized video. <a href="#sources">Media credits</a> · <a href="media/research.mp4" download>Download the film</a></p>
+        </div>
+      </details>
+    </dialog>
+
+    <section class="section research" id="experiments" aria-labelledby="research-title">
+      <h2 id="research-title">What the tests reveal</h2>
       <article class="feature" id="exits-study">
         <div class="narrative">
           <p class="eyebrow"><a href="both-exits/">Both Exits</a> · First author</p>
           <h3>A perfect score without a camera</h3>
-          <p>At 30 held-out junctions, the route-only rule passed every pair at 30 m. It also had the largest mean endpoint error on recorded drives.</p>
-          <p>I chose 30 m retrospectively, then proved that <strong>every distance from 29.67 to 82.49 m</strong> passes this test. A perfect score alone cannot establish that a model used vision.</p>
+          <p>At 30 held-out junctions, my rule followed the requested route for 30 metres without reading an image. It passed <strong>all 60 pairs of exit requests</strong> but had the largest mean error on the recorded drive.</p>
+          <p>I picked 30 m retrospectively, then proved that <strong>any distance from 29.67 to 82.49 m</strong> works. The test rewards route following. A perfect score alone cannot establish that the model used vision.</p>
           <div class="inline-links">
-            <a href="both-exits/">Explore the three tests <span aria-hidden="true">↗</span></a>
+            <a href="both-exits/#interaction">Try the four-way test <span aria-hidden="true">↗</span></a>
             <a href="https://arxiv.org/abs/2612.20678">Paper</a>
           </div>
         </div>
@@ -160,16 +301,6 @@
             </table>
           </figure>
         </div>
-        <div class="feature-more">
-          <div class="mini-result">
-            <h4><a href="both-exits/#interaction">Which path is blocked? <span aria-hidden="true">↗</span></a></h4>
-            <p>Vary the command and obstacle independently in a four-way test.</p>
-          </div>
-          <div class="mini-result">
-            <h4><a href="both-exits/#observer">One forecast. Two verdicts. <span aria-hidden="true">↗</span></a></h4>
-            <p>Adding a bus after generation flipped the verdict from go to wait.</p>
-          </div>
-        </div>
       </article>
 
       <article class="feature swift" id="swift">
@@ -180,7 +311,7 @@
           <p>I co-designed SWIFT and led the fixed-weight study. At each age, I compared the same decisions with and without live feedback.</p>
           <div class="inline-links">
             <a href="https://arxiv.org/abs/2611.23813">Read SWIFT <span aria-hidden="true">↗</span></a>
-            <a href="#diagnostics">Freshness</a>
+            <a href="#crossing">Pedestrian crossing</a>
             <a href="#cost">Latency &amp; compute</a>
           </div>
         </div>
@@ -191,7 +322,9 @@
             <button id="tab-cost" type="button" role="tab" aria-selected="false" aria-controls="cost" tabindex="-1">Cost</button>
           </div>
           <div class="panel" id="diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" tabindex="0">
+            <h4>What do live images add?</h4>
             <figure class="freshness">
+              <div class="caption js-only plot-hint">Drag across the plot to change the age of the prediction. Higher scores are better.</div>
               <div class="chart-key"><span class="legend-on">Live vision</span><span class="legend-off">Masked</span></div>
               <div class="plot">
                 <svg viewBox="0 0 460 222" role="img" aria-labelledby="curve-title">
@@ -277,17 +410,47 @@
             </details>
           </div>
         </div>
-        <details class="wide-note">
+        <details class="wide-note scene-note" id="crossing">
+          <summary>Step through a pedestrian crossing · Bench2Drive</summary>
+          <div class="note-grid">
+            <div>
+              <h4>Why keep the live view?</h4>
+              <p>Watch the pedestrian move across the lane and the traffic light change. These five samples come from one closed-loop simulator run. The boxes and signal insets are simulator ground truth.</p>
+              <p>For a quantitative test, we masked live feedback across 220 routes with fixed model weights. The driving score dropped by 10.8 points and the success rate fell by 16.8 percentage points.</p>
+              <a href="https://arxiv.org/html/2611.23813v1#S4.F7">SWIFT · Figure 7 and §4.2.2 <span aria-hidden="true">↗</span></a>
+            </div>
+            <figure class="media-box" data-frames="crossing">
+              <img data-series="crossing" src="media/crossing-11.webp" width="928" height="522" alt="At 11 seconds a pedestrian is crossing the lane ahead of the vehicle." loading="lazy">
+              <div class="frame-choice js-only" role="group" aria-label="Simulator frame time">
+                <button type="button" data-frame="9" aria-pressed="false">9 s</button>
+                <button type="button" data-frame="10" aria-pressed="false">10 s</button>
+                <button type="button" data-frame="11" aria-pressed="true">11 s</button>
+                <button type="button" data-frame="13" aria-pressed="false">13 s</button>
+                <button type="button" data-frame="17" aria-pressed="false">17 s</button>
+              </div>
+              <figcaption>Five published frames · <a href="#sources">Image credits</a></figcaption>
+            </figure>
+          </div>
+        </details>
+        <details class="wide-note" id="verification">
           <summary>Scoring, delay and intervention limits</summary>
           <div class="note-grid">
             <div>
-              <h4>Which candidate should execute?</h4>
-              <p>I proposed joint unfreezing and evaluated trajectory scoring. For the same 53 candidates, multi-criteria supervision raised the 5.2M scorer from 93.7 to 94.2 PDMS. Oracle@53 scored 98.5, an upper bound within that candidate set. How many ranking errors can we recognize before execution?</p>
-              <p>In a separate scorer-free comparison, joint training reached 88.5 versus 83.6 with frozen video. Trainability and supervision changed together. <a href="https://arxiv.org/html/2611.23813v1#S4.T15">SWIFT ablations</a></p>
+              <h4>Which path should the car take?</h4>
+              <p>I evaluated a 5.2M-parameter scorer. With 53 candidates, the single-head scorer reached <strong>93.7</strong> PDMS and the six-head scorer reached <strong>94.2</strong>. Picking the best candidate in hindsight would give <strong>98.5</strong>.</p>
+              <figure class="score-gaps">
+                <div>Gain from six heads <strong>+0.5</strong></div>
+                <div class="score-bar" aria-hidden="true"><i style="width:10%"></i></div>
+                <div>Gap to the hindsight best <strong>4.3</strong></div>
+                <div class="score-bar" aria-hidden="true"><i style="width:86%"></i></div>
+                <figcaption>0–5 PDMS points · NAVSIM · <a href="https://arxiv.org/html/2611.23813v1#S4.T15">Table 15</a> · <a href="https://arxiv.org/html/2611.23813v1#S4.SS2.SSS1">Oracle@53</a></figcaption>
+              </figure>
+              <p>The comparison asks how much a better ranking could recover within the candidate pool. The oracle uses outcomes unavailable at decision time.</p>
+              <p>I also proposed training the video and action models together. In a separate test without a scorer, joint training reached 88.5 versus 83.6 with frozen video. Both trainable parameters and supervision changed. <a href="https://arxiv.org/html/2611.23813v1#S5.SS1">Study details</a></p>
             </div>
             <div>
               <h4>Feedback, delay and internal probes</h4>
-              <p>Live feedback gained 0.18 RFS across 478 Waymo validation scenes (95% CI 0.08–0.30) and 10.8 DS on 220 Bench2Drive routes. In a separate delay test, increasing command delay from 100 ms to 1 s reduced Bench2Drive DS from 75.62 to 11.32.</p>
+              <p>Live feedback gained 0.18 RFS across 478 Waymo validation scenes (95% CI 0.08–0.30). In a separate delay test, increasing command delay from 100 ms to 1 s reduced Bench2Drive DS from 75.62 to 11.32.</p>
               <p>In separate internal experiments I replaced selected visual representations and measured changes in planned heading. A response to a particular intervention establishes sensitivity in that setting. Which features the policy needs during ordinary inference remains open.</p>
               <p>In another test, a frozen DINOv3 branch gave no measurable improvement in passing, avoidance or detours around vulnerable road users. I discontinued that branch and prioritized rebalancing data for rare cues.</p>
             </div>
@@ -297,21 +460,57 @@
     </section>
 
     <section class="section questions" id="questions" aria-labelledby="questions-title">
-      <h2 id="questions-title">Current Questions</h2>
-      <p class="lead">From driving logs to controlled robot manipulation</p>
-      <p class="intent">I would repeat a push from different viewpoints, checking the prediction against independent measurements of object pose, gripper state and contact forces.</p>
+      <div class="proposal">
+        <div>
+          <p class="eyebrow">Proposed experiment</p>
+          <h2 id="questions-title">From driving to manipulation</h2>
+          <p class="lead">Can two cameras disagree about the same push?</p>
+          <p class="intent">I want to test a robot pushing a block to a mark. A force sensor can confirm contact even as the block slips, so I would track the block’s pose independently.</p>
+        </div>
+        <figure>
+          <svg viewBox="0 0 370 160" role="img" aria-labelledby="push-title">
+            <title id="push-title">Proposed top-down experiment. Two cameras observe one robot pushing a block toward a marked target. An independent tracker records the block’s pose.</title>
+            <g fill="none" stroke="var(--edge)" stroke-width="1.3" stroke-dasharray="5 4">
+              <path d="M103 36L145 122M103 36L198 71M262 36L145 71M262 36L198 122"/>
+            </g>
+            <g fill="var(--ink)">
+              <path transform="translate(100 33) rotate(42)" d="M-19 -8h21v16h-21zM4 -3l9 -6V9l-9 -6Z"/>
+              <path transform="translate(265 33) rotate(142)" d="M-19 -8h21v16h-21zM4 -3l9 -6V9l-9 -6Z"/>
+            </g>
+            <g stroke="var(--accent)" fill="var(--wash)" stroke-width="2">
+              <rect x="146" y="71" width="51" height="51" rx="3"/>
+              <path d="M165 96.5h13M171.5 90v13"/>
+              <path d="M213 96.5h49m-10 -8l10 8 -10 8" fill="none"/>
+            </g>
+            <rect x="277" y="71" width="51" height="51" rx="3" stroke="var(--muted)" fill="none" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <g stroke="var(--ink)" stroke-width="1.5" fill="var(--panel)">
+              <rect x="22" y="81" width="75" height="31" rx="4"/>
+              <rect x="97" y="89" width="38" height="15"/>
+              <rect x="135" y="76" width="9" height="41" rx="2" fill="var(--ink)"/>
+            </g>
+            <g font-size="14" fill="var(--secondary)" text-anchor="middle">
+              <text x="50" y="26">View A</text><text x="318" y="26">View B</text>
+              <text x="60" y="101">Pusher</text>
+              <text x="172" y="145" fill="var(--accent)">Tracked block</text><text x="303" y="145">Target</text>
+            </g>
+          </svg>
+        </figure>
+      </div>
       <div class="question-grid">
         <article>
-          <h3>Did contact move the object?</h3>
-          <p>Can a model distinguish touch, slip and displacement as friction and contact location vary?</p>
+          <h3>Change only the view</h3>
+          <p>Score one push from two cameras. Does the verdict change while the measured displacement stays fixed?</p>
+          <a href="both-exits/#frozen">Why test the evaluator?</a>
         </article>
         <article>
-          <h3>Which geometry errors matter?</h3>
-          <p>At similar occupancy accuracy, which fingertip geometry errors predict a failed grasp or lift?</p>
+          <h3>Change the contact</h3>
+          <p>Vary surface friction or the point of contact. Does the predicted ranking of two pushes track their measured outcomes?</p>
+          <a href="both-exits/#interaction">Why test both factors?</a>
         </article>
         <article>
-          <h3>When should a robot look again?</h3>
-          <p>As delay, speed and contact timing change, when does a fresh view reverse the ranking of two actions?</p>
+          <h3>Delay the image</h3>
+          <p>Delay the next image but keep the deadline fixed. Can the robot still correct a slip before its next move?</p>
+          <a href="#diagnostics">Why vary context age?</a>
         </article>
       </div>
     </section>
@@ -327,7 +526,8 @@
           <div class="pub-tools">
             <a class="pill" href="both-exits/">Project</a>
             <a class="pill" href="https://arxiv.org/pdf/2612.20678">Paper</a>
-            <a class="pill" href="both-exits/#reproduce">Demo</a>
+            <a class="pill" href="both-exits/#observer">Frames</a>
+            <a class="pill" href="both-exits/#reproduce">Code</a>
             <details class="bib"><summary class="pill">BibTeX</summary>
               <div class="drawer"><pre><code id="bib-both-exits">@misc{yang2026bothexits,
   title       = {Can a Driving World Model Take Both Exits? Shortcut Certificates, Interaction Thresholds, and Observer Error},
@@ -350,6 +550,7 @@
           <p class="venue"><time class="pub-date" datetime="2026-11">Nov 2026</time> <span>Under review</span> · <a href="https://arxiv.org/abs/2611.23813">arXiv:2611.23813</a></p>
           <p class="outcome">I co-designed the planner, led freshness ablations, proposed joint unfreezing and evaluated candidate scoring.</p>
           <div class="pub-tools">
+            <a class="pill" href="#demo-swift">Plans</a>
             <a class="pill" href="#swift">Experiments</a>
             <a class="pill" href="https://arxiv.org/pdf/2611.23813">Paper</a>
             <details class="bib"><summary class="pill">BibTeX</summary>
@@ -373,7 +574,8 @@
           <p class="venue"><time class="pub-date" datetime="2026-09">Sep 2026</time> <span>Preprint</span> · <a href="https://arxiv.org/abs/2609.28931">arXiv:2609.28931</a></p>
           <p class="outcome">I contributed multi-camera data curation, balancing and pretraining infrastructure.</p>
           <div class="pub-tools">
-            <a class="pill" href="https://helloworld-4d.github.io">Project</a>
+            <a class="pill" href="#demo-helloworld">Video</a>
+            <a class="pill" href="https://helloworld-4d.github.io/">Project</a>
             <a class="pill" href="https://arxiv.org/pdf/2609.28931">Paper</a>
             <details class="bib"><summary class="pill">BibTeX</summary>
               <div class="drawer"><pre><code id="bib-hello">@misc{lu2026helloworld,
@@ -518,6 +720,12 @@
         </ul>
       </details>
     </section>
+    <details class="sources" id="sources">
+      <summary>Media sources &amp; licenses</summary>
+      <p><a href="https://arxiv.org/html/2612.20678v1#S5.F5">Both Exits, Fig. 5</a> · Tianyi Yang, Jiazhe Wang and Jianyun Xu. Published samples of Vista output and composited nuScenes imagery, Motional, scenes 0744 and 0014. Frames are extracted, resized and paired with measurements. These images and their adaptations are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> and the <a href="https://www.nuscenes.org/terms-of-use">dataset terms</a>.</p>
+      <p><a href="https://arxiv.org/html/2611.23813v1#S4.F7">SWIFT, Fig. 7</a> · Jiazhe Wang, Tianyi Yang and colleagues. Resized panels from NAVSIM and Bench2Drive, preserving the original overlays. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+      <p><a href="https://helloworld-4d.github.io/#results">HelloWorld pose control</a> · Fan Lu and colleagues. The eight-second excerpt pairs the generated front views from the team’s public left-turn and straight examples. The original seven-camera demonstrations are on the project site.</p>
+    </details>
   </main>
   <footer id="contact">
     <div class="wrap">
@@ -528,7 +736,7 @@
         <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </div>
-    <div class="wrap credit">© 2026 Tianyi Yang · Last updated December 2026 · Hosted on GitHub Pages</div>
+    <div class="wrap credit">© 2027 Tianyi Yang · Last updated January 2027 · Hosted on GitHub Pages</div>
   </footer>
   <div class="toast" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
