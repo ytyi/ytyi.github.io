@@ -19,13 +19,13 @@
   <meta property="og:title" content="Can a Driving World Model Take Both Exits?">
   <meta property="og:description" content="A rule without camera images passed all 60 paired histories. Explore the shortcut, the four-way test and the observer error.">
   <meta property="og:url" content="https://ytyi.github.io/both-exits/">
-  <meta property="og:image" content="https://ytyi.github.io/both-exits/preview.png">
+  <meta property="og:image" content="https://ytyi.github.io/both-exits/preview.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Can a Driving World Model Take Both Exits?">
+  <meta property="og:image:alt" content="Both Exits, Figure 5. The same forecast receives opposite verdicts when only the evaluator sees an added bus.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://ytyi.github.io/both-exits/preview.png">
-  <link rel="stylesheet" href="../site.css">
+  <meta name="twitter:image" content="https://ytyi.github.io/both-exits/preview.png?v=2">
+  <link rel="stylesheet" href="../site.css?v=visuals-1">
   <script>
     try {
       const storedTheme = localStorage.getItem('ty-theme');
@@ -33,7 +33,7 @@
         ? storedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch { /* System colors are also available when storage is disabled. */ }
   </script>
-  <script defer src="../site.js"></script>
+  <script defer src="../site.js?v=visuals-1"></script>
 </head>
 <body id="top" class="report">
   <a class="skip" href="#main">Skip to content</a>
@@ -50,9 +50,10 @@
     <div class="wrap nav">
       <a class="brand" href="../">Tianyi Yang</a>
       <nav class="navlinks" id="section-links" aria-label="Sections">
-        <a href="#certificate">Shortcut</a>
-        <a href="#interaction">Interaction</a>
-        <a href="#observer">Observer</a>
+        <a href="#observer">Frames</a>
+        <a href="#certificate">Route shortcut</a>
+        <a href="#interaction">Four-way test</a>
+        <a href="#abstract">Abstract</a>
         <a href="#reproduce">Reproducibility</a>
       </nav>
       <a class="nav-cv" href="../#publications">Publications <span aria-hidden="true">↗</span></a>
@@ -69,18 +70,6 @@
       <header class="masthead">
         <p class="eyebrow">Technical report · <time datetime="2026-12">December 2026</time></p>
         <h1>Can a Driving World Model Take Both Exits? <span>Shortcut Certificates, Interaction Thresholds, and Observer Error</span></h1>
-        <svg class="fork" viewBox="0 0 230 212" fill="none" aria-hidden="true">
-          <g stroke="var(--edge)" stroke-width="1.3">
-            <path d="M78 205v-53C78 106 23 116 9 47M152 205v-53c0-46 55-36 69-105"/>
-            <path d="M74 25c8 27 29 33 41 49 12-16 33-22 41-49"/>
-          </g>
-          <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M115 170v-20C115 80 56 98 42 36m-7 15 7-15 13 10"/>
-            <path d="M115 150C115 80 174 98 188 36" stroke-dasharray="6 6"/>
-            <path d="m175 46 13-10 7 15"/>
-            <circle cx="115" cy="177" r="7" fill="var(--paper)"/>
-          </g>
-        </svg>
         <p class="byline"><a href="../">Tianyi Yang</a> <span>Jiazhe Wang</span> <span>Jianyun Xu</span></p>
         <p class="affiliation">Hello Robotaxi</p>
         <div class="actions report-actions">
@@ -104,12 +93,72 @@
       </header>
 
       <nav class="jump" aria-label="Report sections">
+        <a href="#observer">Frame comparison</a>
         <a href="#certificate">Route shortcut</a>
         <a href="#interaction">Four-way test</a>
-        <a href="#observer">Observer error</a>
         <a href="#abstract">Abstract</a>
         <a href="#reproduce">Reproducibility</a>
       </nav>
+      <section class="feature study-section" id="observer" aria-labelledby="observer-title">
+        <div class="narrative">
+          <p class="eyebrow">Observer error · Vista · Scene 0744</p>
+          <h2 id="observer-title">One forecast. Two verdicts.</h2>
+          <p>We generated a video once. Then we added a bus to the images shown to the motion estimator. The model that made the forecast never saw the bus.</p>
+          <p>The estimated displacement fell from <strong>9.42 m to 0.80 m</strong>. At a fixed 5.20 m decision line, the same forecast went from go to wait. Across 280 comparisons, 46 decisions flipped.</p>
+          <p class="takeaway">The two readings differ by 8.62 m. At least one must be wrong by 4.31 m or more. The comparison alone cannot tell us which one.</p>
+        </div>
+        <figure class="evidence media-box wipe-demo" data-frames="exits">
+          <div class="wipe-labels"><span>Original forecast</span><span>After adding the bus</span></div>
+          <div class="wipe" style="--split:50%">
+            <img src="../media/original-1.webp" data-series="original" width="528" height="298" alt="Unedited forecast looking down the road at 1 second.">
+            <img src="../media/bus-1.webp" data-series="bus" width="528" height="298" alt="A bus has been added to this same frame after generation.">
+            <i class="wipe-line js-only" aria-hidden="true"></i>
+            <input class="js-only" id="reveal" type="range" min="0" max="100" value="50" aria-label="Reveal the original forecast from the left" aria-describedby="wipe-hint">
+          </div>
+          <div class="paired-results">
+            <div class="judgment go"><strong>9.42 m</strong><span>GO</span></div>
+            <div class="judgment wait"><strong>0.80 m</strong><span>WAIT</span></div>
+          </div>
+          <div class="media-tools js-only">
+            <div class="frame-choice" role="group" aria-label="Select a time in the generated video">
+              <span>Frame</span>
+              <button type="button" data-frame="0" aria-pressed="false">0 s</button>
+              <button type="button" data-frame="1" aria-pressed="true">1 s</button>
+              <button type="button" data-frame="2" aria-pressed="false">2 s</button>
+            </div>
+            <button type="button" id="center-wipe" class="text-control">Center split</button>
+          </div>
+          <figcaption id="wipe-hint"><span class="js-only">Drag the divider or use the arrow keys. </span>Both readings refer to the full clip. <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Figure 5</a> · <a href="#sources">Image credits</a></figcaption>
+        </figure>
+
+        <section class="frozen-case" id="frozen" aria-labelledby="frozen-title">
+          <h3 id="frozen-title">This camera never moved.</h3>
+          <p>We repeated one frame and moved a foreground object across it. The central road fit measured <strong>13.46 m</strong> of camera travel. The temporal median measured <strong>0.00 m</strong>, matching the fixed camera.</p>
+          <div class="stills">
+            <figure><img src="../media/frozen-0.webp" width="528" height="298" alt="At zero seconds the bus is ahead of the stationary camera." loading="lazy"><figcaption>0 s</figcaption></figure>
+            <figure><img src="../media/frozen-1.webp" width="528" height="298" alt="At one second the moving bus obscures most of the fixed background." loading="lazy"><figcaption>1 s</figcaption></figure>
+            <figure><img src="../media/frozen-2.webp" width="528" height="298" alt="At two seconds the same road is visible again. The viewpoint has not moved." loading="lazy"><figcaption>2 s</figcaption></figure>
+          </div>
+          <p class="caption">Constructed frozen-camera control · Scene 0014 · <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Figure 5</a> · <a href="#sources">Image credits</a></p>
+        </section>
+        <div class="feature-more trade">
+          <div>
+            <h3>A repair with a cost</h3>
+            <p>A temporal median removed all 44 false crossings on the frozen-camera controls. It also missed six more real crossings. The net loss occurred at night.</p>
+            <p>The frozen images are constructed controls. They establish a possible failure mode without estimating how often it occurs in traffic.</p>
+          </div>
+          <table>
+            <caption>Observer comparison · <a href="https://arxiv.org/html/2612.20678v1#A6.T5">Table 5</a></caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col">Central fit</th><th scope="col">Time median</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">False crossings, frozen camera</th><td>44/70</td><td><strong>0/70</strong></td></tr>
+              <tr><th scope="row">Missed real crossings</th><td><strong>3/54</strong></td><td>9/54</td></tr>
+              <tr><th scope="row">Verdict flips after display edits</th><td>46/280</td><td>17/280</td></tr>
+              <tr><th scope="row">False exclusions of a monotone sum</th><td>17/70</td><td>20/70</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <section class="feature study-section" id="certificate" aria-labelledby="cert-title">
         <div class="narrative">
           <p class="eyebrow">Channel sufficiency</p>
@@ -193,14 +242,18 @@
       <section class="feature study-section" id="interaction" aria-labelledby="interaction-title">
         <div class="narrative">
           <p class="eyebrow">Decision interaction</p>
-          <h2 id="interaction-title">When does the scene matter?</h2>
-          <p>Keep both route commands fixed, then move a bus from one branch to the other. A driver should wait when the requested path is blocked and proceed when the other path is blocked.</p>
+          <h2 id="interaction-title">Is braking enough?</h2>
+          <p>Take the same approach to a junction. Ask for a turn or a straight route. Put a bus on one branch. A driver should wait only if the bus blocks the requested path.</p>
           <p>Following every request fails twice. Stopping for every bus also fails twice. Changing just the command or just the obstruction should reverse the decision.</p>
-          <p class="takeaway">A model can respond to both cues and still miss the decision threshold. The four signs must hold together for the same history.</p>
+          <p class="takeaway">Try both examples. Each travels 2 m less when the requested exit is blocked. Only one stops short of the 6 m line. The interaction is identical, yet the scores are 2/4 and 4/4.</p>
         </div>
         <div class="evidence experiment matrix-demo">
           <h3>Four decisions, one history</h3>
-          <p class="caption">Select a cell to see the required action. This schematic shows the test targets.</p>
+          <p class="caption">Synthetic example. Each cell shows the required action.<span class="js-only"> Pick a cell and adjust its distance.</span></p>
+          <div class="switch example-choice js-only" role="group" aria-label="Select an example policy">
+            <button type="button" data-stop="late" aria-pressed="true">Late stop</button>
+            <button type="button" data-stop="early" aria-pressed="false">Early stop</button>
+          </div>
           <table class="matrix">
             <thead><tr><th scope="col">Obstruction</th><th scope="col">Request straight</th><th scope="col">Request turn</th></tr></thead>
             <tbody>
@@ -214,23 +267,36 @@
               </tr>
             </tbody>
           </table>
+          <p id="panel-score" class="panel-score js-only" aria-live="polite"></p>
           <div class="scene-result js-only">
-            <svg viewBox="0 0 230 140" class="junction" role="img" aria-label="Overhead diagram of the selected route and the bus blocking one branch.">
+            <svg viewBox="0 0 270 164" class="junction" role="img" aria-label="Top view. Both exits share the same forward decision line, four metres before the obstacle.">
               <g fill="none">
-                <path d="M12 104H220M68 104C138 104 146 75 146 8" stroke="var(--edge)" stroke-width="36"/>
-                <path d="M12 104H220M68 104C138 104 146 75 146 8" stroke="var(--paper)" stroke-width="34"/>
-                <path d="M12 104H220M68 104C138 104 146 75 146 8" stroke="var(--edge)" stroke-width="1.6" stroke-dasharray="5 5"/>
-                <path id="requested-path" d="M28 104H213" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M14 120H260M44 120C93 120 103 46 171 46H260" stroke="var(--edge)" stroke-width="35"/>
+                <path d="M14 120H260M44 120C93 120 103 46 171 46H260" stroke="var(--paper)" stroke-width="33"/>
+                <path d="M14 120H260M44 120C93 120 103 46 171 46H260" stroke="var(--edge)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                <path id="requested-path" d="M28 120H260" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
               </g>
-              <g fill="var(--accent)"><rect x="17" y="96" width="27" height="16" rx="4"/><rect fill="var(--paper)" x="33" y="98" width="5" height="12"/></g>
-              <g id="blocker" transform="translate(185 104)">
-                <rect x="-18" y="-11" width="36" height="22" rx="3" fill="var(--ink)"/>
-                <g fill="var(--paper)"><rect x="-13" y="-7" width="5" height="14"/><rect x="-3" y="-7" width="5" height="14"/><rect x="7" y="-7" width="5" height="14"/></g>
+              <text x="136" y="16" text-anchor="middle" fill="var(--muted)" font-size="13">6 m line</text>
+              <text x="208" y="16" text-anchor="middle" fill="var(--muted)" font-size="13">10 m</text>
+              <path d="M136 22V145" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.6"/>
+              <path d="M208 22V145" stroke="var(--edge)" stroke-dasharray="2 3"/>
+              <g id="blocker" transform="translate(208 120)">
+                <rect x="0" y="-11" width="36" height="22" rx="3" fill="var(--ink)"/>
+                <path d="M8 -7V7M18 -7V7M28 -7V7" stroke="var(--paper)" stroke-width="5"/>
               </g>
-              <path id="stop-line" d="M142 90V118" stroke="var(--accent)" stroke-width="4"/>
+              <g id="test-car" transform="translate(118 120)" fill="var(--accent)" stroke="var(--paper)" stroke-width="1.5">
+                <rect x="-12" y="-8" width="24" height="16" rx="4"/>
+                <path d="M5 -5V5" stroke-width="3"/>
+              </g>
             </svg>
             <p id="action-result" aria-live="polite"></p>
           </div>
+          <div class="progress-example js-only">
+            <div class="range-head"><label for="forward">Peak forward progress</label><output id="forward-value" for="forward">7.0 m</output></div>
+            <input id="forward" type="range" min="0" max="9" step="0.1" value="7" aria-describedby="progress-explanation">
+            <p id="test-margin" class="readout" aria-live="polite"></p>
+          </div>
+          <p class="caption" id="progress-explanation">The obstacle is 10 m ahead. Y is peak progress along the initial heading minus 6 m. At Y = 0, neither action passes.</p>
         </div>
         <details class="wide-note">
           <summary>What Theorem 1 separates</summary>
@@ -244,69 +310,13 @@
             <div>
               <h3>A movable line versus the actual line</h3>
               <p>Some common threshold separates all four targets exactly when J &gt; max(|P|, |Q|). At the prescribed line, each of the four signed margins rcY(r,c) must be strictly positive. A zero is a failure.</p>
-              <p>On a synthetic example with u = 2, P = Q = 0 and J = 1, the scores are 1 and 3. A threshold of 2 separates them. At zero, every decision is go.</p>
+              <p>In the late-stop example, u = 2 m, P = Q = 0 and J = 1 m. The scores are 1 and 3 m. A threshold of 2 m separates them. At zero, every decision is go. In the early-stop example, u = 0 and J is still 1 m.</p>
               <a href="https://arxiv.org/html/2612.20678v1#Thmtheorem1">Theorem 1 and proof <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </details>
       </section>
 
-      <section class="feature study-section" id="observer" aria-labelledby="observer-title">
-        <div class="narrative">
-          <p class="eyebrow">Observer error</p>
-          <h2 id="observer-title">One forecast. Two verdicts.</h2>
-          <p>We generated a Vista rollout once. Then we added a bus to the frames shown to the motion estimator. The generator never saw the bus. Only the observer’s input changed.</p>
-          <p>For the straight request in scene 0744, estimated displacement fell from <strong>9.42 m to 0.80 m</strong>, crossing the 5.20 m decision line. The same underlying forecast received opposite labels.</p>
-          <p class="takeaway">At least one estimate must be wrong by 4.31 m or more. This comparison alone cannot tell us which one.</p>
-        </div>
-        <figure class="experiment evidence observer-demo">
-          <div class="switch js-only" role="group" aria-label="Input shown to the motion estimator">
-            <button type="button" aria-pressed="true" data-edit="original">Original</button>
-            <button type="button" aria-pressed="false" data-edit="bus">Bus added after generation</button>
-          </div>
-          <svg class="road-scene" viewBox="0 0 420 156" role="img" aria-label="Illustrative street scene shown to the observer, with an optional bus overlay.">
-            <path fill="var(--wash)" d="M0 0H420V156H0Z"/>
-            <g fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2">
-              <path d="M0 16H44V77H0M44 16L91 47V78L44 77ZM91 50H125V78H91M125 50L153 64V77H125ZM420 27H365V77H420M365 27L320 54V78L365 77ZM320 58H276V78H320Z"/>
-              <path d="M175 76 28 156H392L245 76Z"/>
-            </g>
-            <g fill="none" stroke="var(--edge)" stroke-width="1.5">
-              <path d="M0 77H420M18 77V36H42M139 80V53H152M289 78V49H302M387 97V34H367"/>
-              <path d="M187 79 96 156M233 79 324 156" stroke-dasharray="9 8"/>
-              <path d="M345 49v18M336 55v11M103 60v10M116 60v10M60 40v28M75 49v20"/>
-            </g>
-            <path d="M210 80V156" fill="none" stroke="var(--accent)" stroke-dasharray="10 10" stroke-width="3"/>
-            <g id="bus-overlay" visibility="hidden">
-              <g fill="var(--ink)"><rect x="118" y="37" width="181" height="96" rx="8"/><rect x="126" y="121" width="19" height="23" rx="4"/><rect x="272" y="121" width="19" height="23" rx="4"/></g>
-              <rect x="126" y="45" width="165" height="47" rx="3" fill="var(--paper)"/>
-              <path d="M209 45V93" stroke="var(--ink)" stroke-width="5"/>
-              <rect x="126" y="100" width="165" height="9" fill="var(--accent)"/>
-              <g fill="var(--paper)"><rect x="129" y="116" width="25" height="6"/><rect x="263" y="116" width="25" height="6"/></g>
-            </g>
-          </svg>
-          <div class="observer-readout js-only" aria-live="polite"><span>Measured travel</span><strong id="verdict">9.42 m · GO</strong></div>
-          <div class="meter js-only" aria-hidden="true"><span id="travel-bar"></span><b></b></div>
-          <div class="meter-legend js-only"><span>0 m</span><span>5.20 m line</span><span>10 m</span></div>
-          <figcaption>Scene 0744 · Schematic illustration with the measurements reported in <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Figure 5</a>.</figcaption>
-        </figure>
-        <div class="feature-more trade">
-          <div>
-            <h3>A repair with a cost</h3>
-            <p>A temporal median removed all 44 false crossings on the frozen-camera controls. It also missed six more real crossings. The net loss occurred at night.</p>
-            <p>The frozen images are constructed controls. They establish a possible failure mode without estimating how often it occurs in traffic.</p>
-          </div>
-          <table>
-            <caption>Observer comparison · <a href="https://arxiv.org/html/2612.20678v1#A6.T5">Table 5</a></caption>
-            <thead><tr><th scope="col">Outcome</th><th scope="col">Central fit</th><th scope="col">Time median</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">False crossings, frozen camera</th><td>44/70</td><td><strong>0/70</strong></td></tr>
-              <tr><th scope="row">Missed real crossings</th><td><strong>3/54</strong></td><td>9/54</td></tr>
-              <tr><th scope="row">Verdict flips after display edits</th><td>46/280</td><td>17/280</td></tr>
-              <tr><th scope="row">False exclusions of a monotone sum</th><td>17/70</td><td>20/70</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
       <section class="section abstract" id="abstract" aria-labelledby="abstract-title">
         <h2 id="abstract-title">Abstract</h2>
         <div>
@@ -325,6 +335,10 @@
         </dl>
       </section>
     </article>
+    <details class="sources" id="sources">
+      <summary>Image credits &amp; license</summary>
+      <p>Published images from <a href="https://arxiv.org/html/2612.20678v1#S5.F5">Both Exits, Figure 5</a> by Tianyi Yang, Jiazhe Wang and Jianyun Xu. The figure combines Vista output and composited <a href="https://www.nuscenes.org/">nuScenes</a> imagery (Motional, scenes 0744 and 0014). Frames were extracted, resized and arranged for comparison. The images and their adaptations follow <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> and the <a href="https://www.nuscenes.org/terms-of-use">dataset terms</a>.</p>
+    </details>
   </main>
   <footer id="contact">
     <div class="wrap">
@@ -335,7 +349,7 @@
         <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </div>
-    <div class="wrap credit">© 2026 Tianyi Yang · Last updated December 2026 · Hosted on GitHub Pages</div>
+    <div class="wrap credit">© 2027 Tianyi Yang · Last updated January 2027 · Hosted on GitHub Pages</div>
   </footer>
   <div class="toast" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
