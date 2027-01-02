@@ -25,7 +25,7 @@
   <meta property="og:image:alt" content="Both Exits, Figure 5. The same forecast receives opposite verdicts when only the evaluator sees an added bus.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://ytyi.github.io/both-exits/preview.png?v=2">
-  <link rel="stylesheet" href="../site.css?v=visuals-1">
+  <link rel="stylesheet" href="../site.css?v=20270102-1">
   <script>
     try {
       const storedTheme = localStorage.getItem('ty-theme');
@@ -33,7 +33,7 @@
         ? storedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch { /* System colors are also available when storage is disabled. */ }
   </script>
-  <script defer src="../site.js?v=visuals-1"></script>
+  <script defer src="../site.js?v=20270102-1"></script>
 </head>
 <body id="top" class="report">
   <a class="skip" href="#main">Skip to content</a>
@@ -56,7 +56,8 @@
         <a href="#abstract">Abstract</a>
         <a href="#reproduce">Reproducibility</a>
       </nav>
-      <a class="nav-cv" href="../#publications">Publications <span aria-hidden="true">↗</span></a>
+      <a class="publications-link" href="../#publications"><span>Publications</span><span>Papers</span> <span aria-hidden="true">↗</span></a>
+      <a class="nav-cv" href="../assets/Tianyi_Yang_PhD_CV.pdf" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a>
       <button class="tool js-only" id="theme" type="button" aria-label="Switch to dark theme">
         <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
       </button>
@@ -241,33 +242,54 @@
 
       <section class="feature study-section" id="interaction" aria-labelledby="interaction-title">
         <div class="narrative">
-          <p class="eyebrow">Decision interaction</p>
-          <h2 id="interaction-title">Is braking enough?</h2>
-          <p>Take the same approach to a junction. Ask for a turn or a straight route. Put a bus on one branch. A driver should wait only if the bus blocks the requested path.</p>
-          <p>Following every request fails twice. Stopping for every bus also fails twice. Changing just the command or just the obstruction should reverse the decision.</p>
-          <p class="takeaway">Try both examples. Each travels 2 m less when the requested exit is blocked. Only one stops short of the 6 m line. The interaction is identical, yet the scores are 2/4 and 4/4.</p>
+          <p class="eyebrow"><a href="#two-thresholds">Theorem 1</a> · Decision interaction</p>
+          <h2 id="interaction-title">Can one threshold work?</h2>
+          <p>At the same junction, request either exit and block one path. A driver should wait only if the requested path is blocked. The score <i>Y</i> measures forward progress relative to the 6 m line.</p>
+          <p>For one threshold to work, the highest WAIT score must be strictly below the lowest GO score.</p>
+          <figure class="threshold-plot js-only" aria-label="Can the two classes be separated?">
+            <div class="bounds">
+              <span>Highest WAIT <strong id="max-wait"></strong></span>
+              <span>Lowest GO <strong id="min-go"></strong></span>
+            </div>
+            <div class="axis-track" aria-hidden="true">
+              <span class="band"></span>
+              <span class="zero"></span>
+              <span class="wait-point"></span>
+              <span class="go-point"></span>
+            </div>
+            <div class="axis-ends" aria-hidden="true"><span>−6 m</span><span>0</span><span>+6 m</span></div>
+            <figcaption id="threshold-explanation"></figcaption>
+          </figure>
+          <p class="takeaway js-only" id="case-lesson"></p>
+          <p class="model-terms js-only" id="model-terms"></p>
+          <noscript><p class="takeaway">In the bias trap, a WAIT score of +1 m exceeds a GO score of −1 m. The interaction rules out a monotone transformation of a sum, yet no threshold gets all four decisions right.</p></noscript>
         </div>
         <div class="evidence experiment matrix-demo">
           <h3>Four decisions, one history</h3>
-          <p class="caption">Synthetic example. Each cell shows the required action.<span class="js-only"> Pick a cell and adjust its distance.</span></p>
+          <p class="caption">Synthetic targets<span class="js-only"> and scores <i>Y</i>. Pick a cell to adjust its distance</span>.</p>
           <div class="switch example-choice js-only" role="group" aria-label="Select an example policy">
             <button type="button" data-stop="late" aria-pressed="true">Late stop</button>
             <button type="button" data-stop="early" aria-pressed="false">Early stop</button>
+            <button type="button" data-stop="bias" aria-pressed="false">Bias trap <span>(ℓ &lt; J &lt; L)</span></button>
           </div>
-          <table class="matrix">
-            <thead><tr><th scope="col">Obstruction</th><th scope="col">Request straight</th><th scope="col">Request turn</th></tr></thead>
+          <table class="matrix" aria-label="Required actions by obstruction and request, in the order used in Theorem 1">
+            <thead><tr><th scope="col">Obstruction</th><th scope="col">Request turn</th><th scope="col">Request straight</th></tr></thead>
             <tbody>
               <tr><th scope="row">Straight blocked</th>
-                <td><button type="button" disabled data-block="straight" data-request="straight" aria-label="Straight blocked, request straight: wait" aria-pressed="true">WAIT</button></td>
                 <td><button type="button" disabled data-block="straight" data-request="turn" aria-label="Straight blocked, request turn: go" aria-pressed="false">GO</button></td>
+                <td><button type="button" disabled data-block="straight" data-request="straight" aria-label="Straight blocked, request straight: wait" aria-pressed="false">WAIT</button></td>
               </tr>
               <tr><th scope="row">Turn blocked</th>
+                <td><button type="button" disabled data-block="turn" data-request="turn" aria-label="Turn blocked, request turn: wait" aria-pressed="true">WAIT</button></td>
                 <td><button type="button" disabled data-block="turn" data-request="straight" aria-label="Turn blocked, request straight: go" aria-pressed="false">GO</button></td>
-                <td><button type="button" disabled data-block="turn" data-request="turn" aria-label="Turn blocked, request turn: wait" aria-pressed="false">WAIT</button></td>
               </tr>
             </tbody>
           </table>
-          <p id="panel-score" class="panel-score js-only" aria-live="polite"></p>
+          <div class="js-only" role="status" aria-atomic="true">
+            <p id="panel-score" class="panel-score"></p>
+            <div class="theorem-check" id="monotone-check"><span></span><strong></strong></div>
+            <div class="theorem-check" id="threshold-check"><span></span><strong></strong></div>
+          </div>
           <div class="scene-result js-only">
             <svg viewBox="0 0 270 164" class="junction" role="img" aria-label="Top view. Both exits share the same forward decision line, four metres before the obstacle.">
               <g fill="none">
@@ -289,29 +311,32 @@
                 <path d="M5 -5V5" stroke-width="3"/>
               </g>
             </svg>
-            <p id="action-result" aria-live="polite"></p>
+            <div class="scene-copy">
+              <p id="action-result"></p>
+              <p id="test-margin" class="readout"></p>
+            </div>
           </div>
           <div class="progress-example js-only">
             <div class="range-head"><label for="forward">Peak forward progress</label><output id="forward-value" for="forward">7.0 m</output></div>
-            <input id="forward" type="range" min="0" max="9" step="0.1" value="7" aria-describedby="progress-explanation">
-            <p id="test-margin" class="readout" aria-live="polite"></p>
+            <input id="forward" type="range" min="0" max="12" step="0.1" value="7" aria-describedby="progress-explanation">
           </div>
-          <p class="caption" id="progress-explanation">The obstacle is 10 m ahead. Y is peak progress along the initial heading minus 6 m. At Y = 0, neither action passes.</p>
+          <p class="caption" id="progress-explanation">Y = peak progress along the initial heading − 6 m. A zero fails both targets.</p>
         </div>
-        <details class="wide-note">
+        <details class="wide-note" id="two-thresholds">
           <summary>What Theorem 1 separates</summary>
           <div class="note-grid">
             <div>
               <h3>Interaction versus an additive shortcut</h3>
               <p>Let the signed score <i>Y</i> be peak forward displacement minus the decision line. Code straight blocked as r = +1 and turn blocked as r = −1. Code a turn request as c = +1 and straight as c = −1. The target sign is rc.</p>
               <p class="formula">Y(r,c) = u + Pr + Qc + Jrc</p>
-              <p>Any nonzero interaction J rules out a purely additive table. To exclude every nondecreasing transformation of a sum, the stricter condition is |J| &gt; min(|P|, |Q|).</p>
+              <p>Let ℓ = min(|P|, |Q|) and L = max(|P|, |Q|). A nonzero J rules out a purely additive table. Ruling out every nondecreasing transformation of a sum requires |J| &gt; ℓ. The distance to this class is max(0, |J| − ℓ).</p>
+              <p>For the bias trap, u = P = 0, Q = 3 and J = 2 in metres. Reading across the rows gives (+5, −5) and (+1, −1). The main effect of the command overwhelms the interaction.</p>
             </div>
             <div>
               <h3>A movable line versus the actual line</h3>
-              <p>Some common threshold separates all four targets exactly when J &gt; max(|P|, |Q|). At the prescribed line, each of the four signed margins rcY(r,c) must be strictly positive. A zero is a failure.</p>
+              <p>The best possible margin over all shared thresholds is J − L. Every GO score must be above the threshold and every WAIT score below it. A tie fails. At the prescribed line, all four signed margins rcY(r,c) must be strictly positive.</p>
               <p>In the late-stop example, u = 2 m, P = Q = 0 and J = 1 m. The scores are 1 and 3 m. A threshold of 2 m separates them. At zero, every decision is go. In the early-stop example, u = 0 and J is still 1 m.</p>
-              <a href="https://arxiv.org/html/2612.20678v1#Thmtheorem1">Theorem 1 and proof <span aria-hidden="true">↗</span></a>
+              <a href="https://arxiv.org/html/2612.20678v1#Thmtheorem1">Theorem 1 and proof <span aria-hidden="true">↗</span></a> · <a href="audit_demo.py" download>Python examples</a>
             </div>
           </div>
         </details>

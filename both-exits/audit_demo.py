@@ -49,7 +49,11 @@ def four_way(scores):
     interaction = (a - b - c + d) / 4
     small, large = sorted((abs(scene), abs(command)))
     return {
+        "offset": (a + b + c + d) / 4,
+        "scene": scene,
+        "command": command,
         "interaction": interaction,
+        "correct_at_zero": sum(score > 0 for score in (a, -b, -c, d)),
         "distance_to_monotone_sum": max(0.0, abs(interaction) - small),
         "best_threshold_margin": interaction - large,
         "fixed_threshold_margin": min(a, -b, -c, d),
@@ -72,20 +76,24 @@ if __name__ == "__main__":
     cases = {
         "additive": ((3, 1), (1, -1)),
         "interaction but monotone sum": ((5, -1), (-1, -3)),
-        "monotone sum excluded, no separating line": ((5, 1), (-5, -1)),
-        "separable after a shift": ((3, 1), (1, 3)),
-        "passes at the prescribed line": ((1, -1), (-1, 1)),
+        "bias trap": ((5, -5), (1, -1)),
+        "late stop": ((3, 1), (1, 3)),
+        "early stop": ((1, -1), (-1, 1)),
     }
     for label, table in cases.items():
         print(label, four_way(table))
     assert four_way(cases["additive"])["interaction"] == 0
     probe = four_way(cases["interaction but monotone sum"])
     assert probe["interaction"] != 0 and probe["distance_to_monotone_sum"] == 0
-    probe = four_way(cases["monotone sum excluded, no separating line"])
-    assert probe["distance_to_monotone_sum"] > 0 and probe["best_threshold_margin"] <= 0
-    shifted = four_way(cases["separable after a shift"])
+    probe = four_way(cases["bias trap"])
+    assert (probe["offset"], probe["scene"], probe["command"], probe["interaction"]) == (0, 0, 3, 2)
+    assert probe["distance_to_monotone_sum"] == 2 and probe["best_threshold_margin"] == -1
+    assert probe["correct_at_zero"] == 2
+    shifted = four_way(cases["late stop"])
     assert shifted["best_threshold_margin"] > 0 >= shifted["fixed_threshold_margin"]
-    assert four_way(cases["passes at the prescribed line"])["fixed_threshold_margin"] > 0
+    assert shifted["correct_at_zero"] == 2
+    early = four_way(cases["early stop"])
+    assert early["fixed_threshold_margin"] > 0 and early["correct_at_zero"] == 4
 
     error = observer_bound(9.0, 1.0)
     assert error == 4.0

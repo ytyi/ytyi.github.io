@@ -19,7 +19,7 @@
   <link rel="preload" as="image" href="media/bus-1.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://ytyi.github.io/preview.png?v=2">
-  <link rel="stylesheet" href="site.css?v=visuals-1">
+  <link rel="stylesheet" href="site.css?v=20270102-1">
   <script>
     try {
       const storedTheme = localStorage.getItem('ty-theme');
@@ -27,7 +27,7 @@
         ? storedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch { /* System colors are also available when storage is disabled. */ }
   </script>
-  <script defer src="site.js?v=visuals-1"></script>
+  <script defer src="site.js?v=20270102-1"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -83,7 +83,7 @@
       </figure>
       <div class="bio">
         <p class="lead">Can a robot make the right move for the wrong reason?</p>
-        <p>Research engineer at <strong>Hello Robotaxi</strong> · <span class="past">Previously at Torc Robotics · </span>M.S., University of Michigan</p>
+        <p>Algorithm Engineer at <strong>Hello Robotaxi</strong> · <span class="past">Previously at Torc Robotics · </span>M.S., University of Michigan</p>
       </div>
       <div class="actions hero-links" role="group" aria-label="Research and contact">
         <a class="pill primary watch" href="media/research.mp4" id="watch-film">
@@ -191,6 +191,10 @@
             <output id="pose-clock" for="pose-time" aria-live="off">0.0 s</output>
             <a href="media/pose-pair.mp4" aria-label="Open both views as a full-size clip">Enlarge <span aria-hidden="true">↗</span></a>
           </div>
+          <div class="media-error" id="pose-pair-error" hidden>
+            <p role="status">The comparison video is unavailable. <a href="https://helloworld-4d.github.io/#results">View the original team demos</a>.</p>
+            <button type="button" class="text-control">Retry video</button>
+          </div>
           <figcaption id="pose-caption">Generated front views · 8 s · <a href="https://helloworld-4d.github.io/#results">Team demo</a>. These clips test pose control. They are separate from the Both Exits evaluation.</figcaption>
         </figure>
       </div>
@@ -210,6 +214,10 @@
         <input type="range" min="0" max="30" value="0" step="0.1" id="film-time" aria-label="Seek through the 30-second overview">
         <output id="film-clock" for="film-time" aria-live="off">0:00</output>
         <a href="media/research.mp4" aria-label="Open the overview at full size">Enlarge <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="media-error" id="research-film-error" hidden>
+        <p role="status">The film is unavailable. The transcript and research links are below.</p>
+        <button type="button" class="text-control">Retry video</button>
       </div>
       <div id="film-caption" aria-live="off">
         <p data-cue="0">Only the evaluator saw the added bus. Its estimate fell from <strong>9.42 m (GO)</strong> to <strong>0.80 m (WAIT)</strong>.</p>
@@ -433,7 +441,7 @@
           </div>
         </details>
         <details class="wide-note" id="verification">
-          <summary>Scoring, delay and intervention limits</summary>
+          <summary>Scoring, live feedback and delay</summary>
           <div class="note-grid">
             <div>
               <h4>Which path should the car take?</h4>
@@ -449,10 +457,10 @@
               <p>I also proposed training the video and action models together. In a separate test without a scorer, joint training reached 88.5 versus 83.6 with frozen video. Both trainable parameters and supervision changed. <a href="https://arxiv.org/html/2611.23813v1#S5.SS1">Study details</a></p>
             </div>
             <div>
-              <h4>Feedback, delay and internal probes</h4>
+              <h4>When does feedback arrive too late?</h4>
               <p>Live feedback gained 0.18 RFS across 478 Waymo validation scenes (95% CI 0.08–0.30). In a separate delay test, increasing command delay from 100 ms to 1 s reduced Bench2Drive DS from 75.62 to 11.32.</p>
-              <p>In separate internal experiments I replaced selected visual representations and measured changes in planned heading. A response to a particular intervention establishes sensitivity in that setting. Which features the policy needs during ordinary inference remains open.</p>
-              <p>In another test, a frozen DINOv3 branch gave no measurable improvement in passing, avoidance or detours around vulnerable road users. I discontinued that branch and prioritized rebalancing data for rare cues.</p>
+              <p>These tests change different parts of the decision. Masking removes the planner’s current view. Delaying a command changes when the car acts. Both matter when a pedestrian steps into the road.</p>
+              <p><a href="#crossing">Step through the crossing</a> · <a href="https://arxiv.org/html/2611.23813v1#S4.T21">Command delay study</a></p>
             </div>
           </div>
         </details>
@@ -465,7 +473,7 @@
           <p class="eyebrow">Proposed experiment</p>
           <h2 id="questions-title">From driving to manipulation</h2>
           <p class="lead">Can two cameras disagree about the same push?</p>
-          <p class="intent">I want to test a robot pushing a block to a mark. A force sensor can confirm contact even as the block slips, so I would track the block’s pose independently.</p>
+          <p class="intent">I would track the block’s pose independently as a robot pushes it toward a mark. Contact can persist even when the block slips. When should a verifier trust the video, abstain or request one more independent measurement?</p>
         </div>
         <figure>
           <svg viewBox="0 0 370 160" role="img" aria-labelledby="push-title">
@@ -508,9 +516,9 @@
           <a href="both-exits/#interaction">Why test both factors?</a>
         </article>
         <article>
-          <h3>Delay the image</h3>
-          <p>Delay the next image but keep the deadline fixed. Can the robot still correct a slip before its next move?</p>
-          <a href="#diagnostics">Why vary context age?</a>
+          <h3>Observe vs. plan under a deadline</h3>
+          <p>Under a fixed deadline, when should a planner score one more candidate action, and when should it refresh its view of a moving scene?</p>
+          <a href="#diagnostics">How much does a fresh view help?</a>
         </article>
       </div>
     </section>
@@ -624,8 +632,8 @@
         <details id="training">
           <summary><span>Training &amp; matched data</span><small>128 H20 GPUs</small></summary>
           <div class="note-grid">
-            <p>I enabled multi-node FSDP and context parallelism on 128 NVIDIA H20 GPUs. I verified that non-blocking 51 GB checkpoints restored optimizer state and the dataloader cursor exactly, then monitored resumed runs for 10 hours.</p>
-            <p>For an internal foundation model, I led mid-training at 5 Hz → 2 Hz over a 4 s horizon. For the internal data engine, I curated ~15M deduplicated 20-second multi-camera segments across 17 maneuver families. Separating pre-onset and mid-maneuver windows helped control temporal leakage in same-scene counterfactual subsets.</p>
+            <p>I contributed multi-camera data balancing, filtering and pretraining infrastructure to <a href="#demo-helloworld">HelloWorld</a>.</p>
+            <p>In separate work, I curated about 15 million 20-second clips and ran distributed training on 128 NVIDIA H20 GPUs. I verified that resumed runs restored the optimizer state and data position exactly.</p>
           </div>
         </details>
         <details id="serving">
@@ -633,18 +641,17 @@
           <div class="note-grid">
             <div>
               <h3>A separate TensorRT benchmark</h3>
-              <p>I compared 1,152 matched 10-step ODE requests on one RTX 5880 Ada. The workload included 864 regular dense steps, 144 VAE steps and 144 refresh steps.</p>
+              <p>I built a TensorRT engine and timed the same requests with and without it on one RTX 5880 Ada.</p>
               <table>
-                <caption>Latency in milliseconds · 22.57 GiB peak VRAM</caption>
+                <caption>Latency in milliseconds · One GPU</caption>
                 <thead><tr><th scope="col">Latency</th><th scope="col">Base</th><th scope="col">TensorRT</th><th scope="col">Ratio</th></tr></thead>
-                <tbody><tr><th scope="row">Dense P50</th><td>1,221.6</td><td>179.8</td><td>6.8×</td></tr>
+                <tbody><tr><th scope="row">Regular-step P50</th><td>1,221.6</td><td>179.8</td><td>6.8×</td></tr>
                 <tr><th scope="row">All-step P95</th><td>2,035.1</td><td>585.1</td><td>3.5×</td></tr></tbody>
               </table>
             </div>
             <div>
               <h3>Paired accuracy audit</h3>
-              <p>On Holdout1k (8,000 anchors from 999 recordings), average displacement error went from 1.623 to 1.581 m (95% CI for the reduction, 3.0–5.3 cm). Turning passes went from 3,644 to 3,666 out of 4,800.</p>
-              <p>The stack uses a custom FP8 Winograd cubin plugin for vision, an FP16 live encoder, FlashInfer Paged FP8-KV, static CUDA Graphs and a GPU ring buffer.</p>
+              <p>On Holdout1k, average displacement error went from 1.623 to 1.581 m. The single-GPU measurements here cover individual steps. <a href="#cost">SWIFT’s two-GPU comparison</a> measures the wait for a complete decision.</p>
             </div>
           </div>
         </details>
@@ -652,7 +659,7 @@
           <summary><span>Physical-state estimation</span><small>4D perception</small></summary>
           <div class="note-grid">
             <p>I unified 3D detection, SLAM and occupancy auto-labeling. Six-class production occupancy rose from 36.46% to 71.11% mIoU. A separate offline multi-frame dense 3D fusion evaluation reached 75.82%.</p>
-            <p>Fusing camera and LiDAR detections improved tracking by 8.5 AMOTA points. Fragmentation fell 96%, pedestrian ID switches fell from 308 to 68, and agreement on LiDAR-based visibility rose from 91.19% to 94.26%.</p>
+            <p>At Hello Robotaxi, tracking improved by 8.5 AMOTA points. Across all classes, total ID switches fell from 308 to 68.</p>
           </div>
         </details>
       </div>
@@ -665,26 +672,40 @@
         <article class="entry">
           <div class="when"><span>Feb 2026 – Present</span><span>Shanghai, China</span></div>
           <div>
-            <h4>Hello Robotaxi, Hello Inc.</h4>
-            <p class="job-title">World Model / WAM Research Engineer &amp; 4D Auto-Labeling Lead</p>
+            <h4>Hello Robotaxi (Hello Inc.)</h4>
+            <p class="job-title">Algorithm Engineer, Autonomous Driving · World–Action Models and 4D Auto-Labeling</p>
             <ul>
               <li>Led <a href="both-exits/">Both Exits</a> and co-designed the <a href="#swift">SWIFT</a> planner.</li>
-              <li>Led 4D reconstruction and built multi-camera training systems.</li>
+              <li>Led 4D auto-labeling across 3D detection, SLAM and occupancy estimation.</li>
               <li>Mentored two research interns on data and tracking.</li>
             </ul>
           </div>
         </article>
         <article class="entry">
-          <div class="when"><span>Jan 2023 – Jan 2026</span><span>Austin, TX, USA</span></div>
+          <div class="when"><span>Jan 2023 – Dec 2025</span><span>Austin, TX, USA</span></div>
           <div>
-            <h4>Torc Robotics, Daimler Truck</h4>
-            <p class="job-title">Machine Learning Engineer / Data Scientist · L4 autonomous trucking</p>
+            <h4>Torc Robotics (Daimler Truck)</h4>
+            <p class="job-title">Machine Learning Engineer / Data Scientist · Autonomous Trucking</p>
             <ul>
-              <li>Built eight-camera tracking for occluded highway scenes. The offline tracker gained 34% relative IDF1 and cut IDSW/Recall from 15% to 3%.</li>
-              <li>Mined hard negatives for CLIP-ReID and fused motion and appearance cues.</li>
-              <li>Built FAISS curation and a labeling-difficulty model that cut manual hours by 82%.</li>
+              <li>Designed hard-negative mining and motion–appearance fusion for eight cameras. The full offline tracker raised IDF1 by 34% relative and reduced recall-normalized ID switches from 15% to 3%.</li>
+              <li>Built a 3D mapping pipeline with KISS-ICP and GTSAM. FAISS retrieval and deduplication across 278,000 samples cut manual labeling hours by 82%.</li>
             </ul>
-            <p class="minor">Perception / ML Ops co-op, Sep–Dec 2022.</p>
+          </div>
+        </article>
+        <article class="entry">
+          <div class="when"><span>Sep 2022 – Dec 2022</span><span>Ann Arbor, MI · Remote</span></div>
+          <div>
+            <h4>Torc Robotics</h4>
+            <p class="job-title">Machine Learning Operations Engineer (Co-op) · University of Michigan, SI 690</p>
+            <p class="minor">Built data pipelines and evaluation tools for truck perception.</p>
+          </div>
+        </article>
+        <article class="entry">
+          <div class="when"><span>Mar 2020 – Oct 2020</span><span>Shanghai, China</span></div>
+          <div>
+            <h4>Zhijie Technology Co., Ltd.</h4>
+            <p class="job-title">Data Engineer (part-time)</p>
+            <p class="minor">Maintained a company database and investigated inconsistent records.</p>
           </div>
         </article>
       </section>
@@ -700,17 +721,20 @@
         </article>
       </section>
       <details id="patents">
-        <summary><span>First-inventor U.S. patents &amp; applications</span><small>2 grants · 2 published applications</small></summary>
+        <summary><span>U.S. patents &amp; applications · First-named inventor</span><small>2 grants · 1 published application · <span>2 continuations</span></small></summary>
         <ul class="patents">
           <li>
             <div><a class="pat-id" href="https://patents.google.com/patent/US12711737B2/en">US 12,711,737 B2</a><p class="stamp">Granted <time datetime="2026-08">Aug 2026</time></p></div>
-            <div><p class="pat-title">Systems and Methods for Using Image Data to Analyze an Image.</p><p class="inventors"><strong>T. Yang</strong>, D. Li, J. Fei.</p></div>
+            <div>
+              <p class="pat-title">Systems and Methods for Using Image Data to Analyze an Image.</p><p class="inventors"><strong>T. Yang</strong>, D. Li, J. Fei.</p>
+              <p class="continuation">Continuation · <a href="https://patents.google.com/patent/US20260369039A1/en">US 2026/0369039 A1</a> · <time datetime="2026-11">Nov 2026</time></p>
+            </div>
           </li>
           <li>
             <div><a class="pat-id" href="https://patents.google.com/patent/US12555388B2/en">US 12,555,388 B2</a><p class="stamp">Granted <time datetime="2026-02">Feb 2026</time></p></div>
             <div>
               <p class="pat-title">Determination of Object Trajectory from Augmented Image Data.</p><p class="inventors"><strong>T. Yang</strong>, D. Li, A. Smith.</p>
-              <p class="continuation">Continuation · <a href="https://patents.google.com/patent/US20260148570A1/en">US 2026/0148570 A1</a> · Published <time datetime="2026-05">May 2026</time></p>
+              <p class="continuation">Continuation · <a href="https://patents.google.com/patent/US20260148570A1/en">US 2026/0148570 A1</a> · <time datetime="2026-05">May 2026</time></p>
             </div>
           </li>
           <li>
@@ -719,6 +743,7 @@
           </li>
         </ul>
       </details>
+      <p class="minor community">Outside work, I organized regular pickup basketball games across research and engineering teams.</p>
     </section>
     <details class="sources" id="sources">
       <summary>Media sources &amp; licenses</summary>
