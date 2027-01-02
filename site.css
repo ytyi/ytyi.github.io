@@ -102,7 +102,9 @@ button { background: none; border: none; }
 .nav a:hover { color: var(--accent); text-decoration: underline; }
 .brand { font-size: 24px; letter-spacing: -.045em; margin-right: auto; }
 .navlinks { display: flex; align-items: center; gap: 21px; }
-.navlinks a, .nav-cv { font-size: 13px; font-weight: 500; }
+.navlinks a, .nav-cv, .publications-link { font-size: 13px; font-weight: 500; }
+.publications-link span:nth-child(2) { display: none; }
+.publications-link, .report .nav-cv { white-space: nowrap; }
 .nav-cv { border-left: 1px solid var(--line); padding-left: 21px; }
 .tool { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; }
 .tool:hover, .tool[aria-expanded="true"] { color: var(--accent); background: var(--wash); border-color: var(--accent); }
@@ -303,8 +305,12 @@ dialog details p:last-child { margin-bottom: 16px; }
 .stills figcaption { font-family: var(--mono); margin-top: 4px; }
 .progress-example { margin-top: 14px; border-top: 1px solid var(--line); }
 #forward { width: 100%; min-height: 29px; cursor: ew-resize; accent-color: var(--accent); margin: 0; }
-.progress-example .readout { margin-top: 0; }
-.scene-result > p { font-size: 19px; }
+.scene-copy { min-width: 0; }
+.scene-copy .readout { margin: 6px 0 0; font: 500 13px/1.4 var(--mono); }
+#action-result { font-size: 16px; line-height: 1.4; }
+.media-error, .frame-error { font-size: 14px; line-height: 1.45; color: var(--secondary); padding-block: 12px; }
+.media-error { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.media-error button { flex: none; }
 .transport {
   display: grid;
   align-items: center;
@@ -505,10 +511,12 @@ summary small { font: 12px var(--mono); color: var(--muted); margin-left: auto; 
 .entry li + li { margin-top: 4px; }
 .entry li::marker { color: var(--accent); }
 #patents { margin-top: 26px; }
+#patents small span, .continuation time { white-space: nowrap; }
 .patents { list-style: none; padding: 0; }
 .pat-id { font: 500 13px var(--mono); }
 .pat-title { margin-top: 0; font-weight: 500; color: var(--ink); }
 .stamp { margin-top: 3px; }
+.community { margin-top: 17px; }
 footer { border-top: 1px solid var(--line); }
 footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 22px 0; }
 footer .inline-links { margin: 0; }
@@ -533,7 +541,8 @@ footer .credit { padding-block: 12px 25px; font-size: 11px; }
 .matrix button { width: min(100%, 94px); min-height: 40px; font: 500 14px var(--mono); border-radius: 6px; }
 .matrix button[data-request="turn"][data-block="straight"]:not([aria-pressed="true"]),
 .matrix button[data-request="straight"][data-block="turn"]:not([aria-pressed="true"]) { color: var(--accent); }
-.scene-result { margin-top: 16px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: center; }
+.scene-result { display: grid; grid-template-columns: 1.1fr 1fr; gap: 17px; align-items: center; }
+.scene-result .junction { max-width: 232px; justify-self: center; }
 .matrix-demo .caption { margin-top: 6px; }
 .switch { gap: 7px; }
 .trade h3 { margin-bottom: 10px; }
@@ -764,7 +773,8 @@ footer .credit { padding-block: 12px 25px; font-size: 11px; }
   .stills img { border-radius: 3px; }
   .frozen-case { margin-top: 4px; padding-top: 18px; }
   .frame-choice > span { margin-right: 0; }
-  .scene-result > p { font-size: 17px; }
+  #action-result { font-size: 14px; }
+  .scene-copy .readout { font-size: 11px; }
   .scene-note .frame-choice button { padding-inline: 7px; }
   .sources p { overflow-wrap: anywhere; }
 }
@@ -827,8 +837,14 @@ footer .credit { padding-block: 12px 25px; font-size: 11px; }
   .report #observer { padding-top: 23px; }
   .report .masthead { padding-top: 22px; padding-bottom: 16px; }
 }
-.matrix-demo .example-choice { margin: 12px 0 0; gap: 7px; }
-.matrix-demo .matrix button small { display: block; font: 400 11px/1.3 var(--mono); }
+/* Four-way scores use the same row and column order as the paper. */
+.matrix-demo .example-choice { display: grid; grid-template-columns: 1fr 1fr 1.55fr; margin: 12px 0 0; gap: 7px; }
+.matrix-demo .example-choice button { padding-inline: 5px; }
+.example-choice button span { font-family: var(--mono); font-size: .9em; white-space: nowrap; }
+.matrix-demo .matrix button small { display: block; font: 400 12px/1.4 var(--mono); }
+.matrix-demo .matrix button[data-correct="false"] small::after { content: " ×"; font-weight: 600; }
+.matrix-demo .matrix button[data-correct="false"]:not([aria-pressed="true"]) small { color: var(--miss); }
+.matrix-demo .matrix th:not(:first-child) { text-align: center; }
 .matrix-demo .panel-score {
   margin-top: 10px;
   padding: 8px 3px;
@@ -842,12 +858,82 @@ footer .credit { padding-block: 12px 25px; font-size: 11px; }
 .matrix-demo .matrix { margin-top: 5px; }
 .matrix-demo .matrix td { padding-block: 5px; }
 .matrix-demo .scene-result { margin-top: 9px; }
+#interaction { --pass: #12664f; --miss: #a33e1c; }
+[data-theme="dark"] #interaction { --pass: #8dddc4; --miss: #f7b595; }
+.theorem-check {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 8px;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.theorem-check strong { font: 500 12px/1.4 var(--mono); color: var(--pass); }
+.theorem-check span::before { display: inline-block; width: 1.42em; font-weight: 600; content: "✓"; color: var(--pass); }
+.theorem-check[data-pass="false"] strong { color: var(--miss); }
+.theorem-check[data-pass="false"] span::before { content: "✗"; color: var(--miss); }
+.threshold-plot { margin: 24px 0 14px; }
+.bounds, .axis-ends { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--secondary); }
+.bounds strong { font: 500 15px/1.4 var(--mono); color: var(--miss); white-space: nowrap; }
+.bounds span + span { text-align: right; }
+.bounds span + span strong { color: var(--pass); }
+.axis-track {
+  position: relative;
+  height: 2px;
+  margin: 19px 8px 15px;
+  background: var(--edge);
+}
+.axis-track span { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.axis-track .zero { left: 50%; height: 28px; width: 1px; background: var(--ink); }
+.axis-track .band {
+  left: min(var(--go-at), var(--wait-at));
+  right: calc(100% - max(var(--go-at), var(--wait-at)));
+  height: 12px;
+  transform: translateY(-50%);
+  background: var(--miss);
+  opacity: .25;
+}
+.axis-track[data-feasible="true"] .band { background: var(--pass); }
+.axis-track .wait-point { left: var(--wait-at); width: 15px; height: 15px; background: var(--miss); }
+.axis-track .go-point { left: var(--go-at); width: 12px; height: 12px; border-radius: 50%; background: var(--pass); box-shadow: 0 0 0 1.5px var(--paper); }
+.axis-ends { color: var(--muted); font: 400 12px/1.25 var(--mono); }
+.axis-ends span { flex: 1; }
+.axis-ends span:nth-child(2) { text-align: center; }
+.axis-ends span:last-child { text-align: right; }
+.threshold-plot figcaption { color: var(--secondary); font-size: 14px; margin-top: 13px; }
+#interaction .model-terms { font: 400 12px/1.65 var(--mono); }
+#interaction .progress-example { margin-top: 8px; }
+#interaction .range-head { margin-top: 8px; }
+@media (min-width: 761px) and (max-height: 820px) {
+  .report #interaction { padding-top: 22px; }
+  .matrix-demo .matrix button { padding-block: 4px; }
+  .matrix-demo .matrix td { padding-block: 4px; }
+  .matrix-demo .scene-result { margin-top: 6px; }
+  .scene-result .junction { max-width: 210px; }
+}
+@media (min-width: 761px) and (max-width: 880px) {
+  .report .navlinks, .report .nav { gap: 10px; }
+  .report .brand { font-size: 21px; }
+  .report .publications-link { font-size: 12px; }
+}
+@media (max-width: 389px), (min-width: 761px) and (max-width: 810px) {
+  .publications-link span:first-child { display: none; }
+  .publications-link span:nth-child(2) { display: inline; }
+  .report .publications-link { font-size: 12px; }
+}
 @media (max-width: 760px) {
   .matrix-demo .matrix button { padding-block: 5px; }
   .matrix-demo .matrix td { padding-block: 4px; }
   .matrix-demo .panel-score { font-size: 12px; }
   .matrix-demo .example-choice { margin-top: 8px; }
-  .matrix-demo .example-choice button { flex: 1; }
+  .matrix-demo .example-choice { gap: 5px; grid-template-columns: 1fr 1fr 1.2fr; }
+  .matrix-demo .example-choice button { padding: 5px 2px; }
+  .example-choice button span { display: block; }
+  .threshold-plot { margin: 5px 0; }
+  .theorem-check { font-size: 12px; padding-block: 6px; }
+  .theorem-check strong { font-size: 11px; }
   .matrix-demo .scene-result { margin-top: 5px; }
   .matrix-demo .range-head { margin-top: 7px; }
   .matrix-demo .readout { margin-top: 6px; }

@@ -183,6 +183,24 @@ const frameDescriptions = {
 function setupFrames(figure) {
   const images = [...figure.querySelectorAll('img[data-series]')];
   const buttons = [...figure.querySelectorAll('button[data-frame]')];
+  const wipe = figure.querySelector('.wipe');
+  const notice = document.createElement('p');
+  notice.className = 'frame-error';
+  notice.setAttribute('role', 'status');
+  notice.hidden = true;
+  figure.querySelector('figcaption').before(notice);
+  function unavailable() {
+    notice.hidden = false;
+    notice.textContent = 'Image unavailable. Choose another sample or follow the source link below.';
+    if (wipe) {
+      wipe.hidden = true;
+      byId('center-wipe').disabled = true;
+    }
+  }
+  images.forEach(image => {
+    image.addEventListener('error', unavailable);
+    if (image.complete && !image.naturalWidth) unavailable();
+  });
   let requested;
   async function select(button) {
     requested = button;
@@ -210,6 +228,11 @@ function setupFrames(figure) {
       image.src = next[i].src;
       image.alt = next[i].alt;
     });
+    notice.hidden = true;
+    if (wipe) {
+      wipe.hidden = false;
+      byId('center-wipe').disabled = false;
+    }
     buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
   }
   buttons.forEach(button => button.addEventListener('click', () => select(button)));
@@ -237,7 +260,7 @@ function setupFilm() {
     if (!film.poster) film.poster = film.dataset.poster;
     dialog.showModal();
     dialog.scrollTop = 0;
-    play();
+    if (!film.hidden) play();
   });
   dialog.querySelector('.film-head button').addEventListener('click', () => dialog.close());
   dialog.querySelector('a[href="#sources"]').addEventListener('click', () => dialog.close());
@@ -261,9 +284,6 @@ function setupFilm() {
       else button.removeAttribute('aria-current');
     });
   });
-  film.addEventListener('error', () => {
-    dialog.querySelector('details').open = true;
-  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       film.pause();
@@ -276,6 +296,9 @@ function setupFilm() {
 // Keep controls below the frame, with native controls for full-screen playback.
 function setupTransport(video) {
   const bar = video.nextElementSibling;
+  const failure = byId(video.id + '-error');
+  const retry = failure.querySelector('button');
+  const dialog = video.closest('dialog');
   const toggle = bar.querySelector('button');
   const seek = bar.querySelector('input');
   const clock = bar.querySelector('output');
@@ -284,10 +307,32 @@ function setupTransport(video) {
   const playLabel = toggle.textContent;
   const stamp = time => total < 10 ? time.toFixed(1) + ' s' : '0:' + String(Math.floor(time)).padStart(2, '0');
   let pendingTime = null;
+  function setUnavailable(unavailable) {
+    video.hidden = bar.hidden = unavailable;
+    failure.hidden = !unavailable;
+    if (dialog) {
+      dialog.querySelector('.chapters').hidden = unavailable;
+      byId('film-caption').hidden = unavailable;
+      if (unavailable) dialog.querySelector('details').open = true;
+    }
+  }
   if (!video.canPlayType('video/mp4')) {
-    bar.hidden = true;
+    retry.hidden = true;
+    setUnavailable(true);
     return;
   }
+  // A failed <source> fires a non-bubbling error. Capture both source and
+  // decoder failures, keeping the transcript and project links reachable.
+  video.addEventListener('error', () => {
+    pendingTime = null;
+    setUnavailable(true);
+  }, true);
+  retry.addEventListener('click', () => {
+    setUnavailable(false);
+    toggle.focus({preventScroll: true});
+    video.load();
+    playOrPause();
+  });
   function refresh() {
     const t = pendingTime ?? video.currentTime;
     const label = video.ended ? 'Replay' : video.paused ? playLabel : 'Pause';
@@ -342,10 +387,6 @@ function setupTransport(video) {
   for (const event of ['timeupdate', 'play', 'pause', 'ended', 'seeked']) {
     video.addEventListener(event, refresh);
   }
-  video.addEventListener('error', () => {
-    toggle.disabled = seek.disabled = true;
-    announce('Check your connection or open the original video link.');
-  });
   refresh();
 }
 
@@ -403,59 +444,117 @@ function setupCurve() {
   inspect(Number(slider.value));
 }
 
+// Theorem 1. Rows block straight/turn, columns request turn/straight.
+// Use integer decimetres so strict inequalities remain exact on a slider tick.
+function fourWay(scores) {
+  const [a, b, c, d] = scores;
+  const u = (a + b + c + d) / 4;
+  const P = (a + b - c - d) / 4;
+  const Q = (a - b + c - d) / 4;
+  const J = (a - b - c + d) / 4;
+  const small = Math.min(Math.abs(P), Math.abs(Q));
+  const large = Math.max(Math.abs(P), Math.abs(Q));
+  const minGo = Math.min(a, d);
+  const maxWait = Math.max(b, c);
+  return {
+    u, P, Q, J, small, large, minGo, maxWait,
+    exclusion: Math.abs(J) - small,
+    margin: J - large,
+    passed: [a, -b, -c, d].filter(value => value > 0).length
+  };
+}
+
 function setupInteraction() {
-  const choices = [...document.querySelectorAll('.matrix button')];
+  const cells = [...document.querySelectorAll('.matrix button')];
+  const labels = cells.map(cell => cell.getAttribute('aria-label'));
+  const presets = [...document.querySelectorAll('[data-stop]')];
   const progress = byId('forward');
   const path = byId('requested-path');
-  let selected = choices[0];
+  const track = document.querySelector('.axis-track');
+  const plots = {
+    late: [30, 10, 10, 30],
+    early: [10, -10, -10, 10],
+    bias: [50, -50, 10, -10]
+  };
+  const line = 60;
+  let scores;
+  let selected = cells.findIndex(cell => cell.getAttribute('aria-pressed') === 'true');
+  const metres = dm => String(dm / 10).replace('-', '−');
+  const signed = dm => (dm > 0 ? '+' : '') + metres(dm);
+  const position = dm => (100 * (dm + line) / 120) + '%';
 
-  const presets = [...document.querySelectorAll('[data-stop]')];
-  const distances = new Map();
-  const labels = new Map();
-  const requiresStop = button => button.dataset.block === button.dataset.request;
-  const example = (button, type) => (requiresStop(button) ? 7 : 9) - (type === 'early' ? 2 : 0);
+  function showCheck(id, expression, value, yes, no) {
+    const row = byId(id);
+    const relation = value > 0 ? ' > 0' : value < 0 ? ' < 0' : '';
+    row.dataset.pass = String(value > 0);
+    row.querySelector('span').textContent = value > 0 ? yes : no;
+    row.querySelector('strong').textContent = expression + ' = ' + metres(value) + relation;
+  }
 
-  // Each row changes which exit is blocked. The two columns change the request.
-  // J is the average of the four signed margins, distinct from the number passed.
-  function updatePanel() {
-    let passed = 0;
-    let interaction = 0;
-    for (const button of choices) {
-      const distance = distances.get(button);
-      const signed = (distance - 6) * (requiresStop(button) ? -1 : 1);
-      interaction += signed / 4;
-      if (signed > 0) passed++;
-      const reading = distance.toFixed(1) + ' m';
-      const detail = button.querySelector('small');
-      if (detail.textContent !== reading) detail.textContent = reading;
-      button.setAttribute('aria-label', labels.get(button) + ', ' + reading + (signed > 0 ? ', pass' : ', fail'));
+  function drawBounds(stats) {
+    const {minGo, maxWait, margin, passed} = stats;
+    byId('max-wait').textContent = signed(maxWait) + ' m';
+    byId('min-go').textContent = signed(minGo) + ' m';
+    track.style.setProperty('--wait-at', position(maxWait));
+    track.style.setProperty('--go-at', position(minGo));
+    track.dataset.feasible = String(margin > 0);
+    const t = metres((minGo + maxWait) / 2);
+    const explanation = byId('threshold-explanation');
+    const lesson = byId('case-lesson');
+    if (margin > 0) {
+      explanation.textContent = 'A shared threshold can lie strictly between ' + signed(maxWait) +
+        ' m and ' + signed(minGo) + ' m. The midpoint is ' + t + ' m.';
+      lesson.textContent = passed === 4
+        ? 'The fixed threshold of zero already works. Both blocked requests stop short of the line, and both open requests cross it.'
+        : 'The scores can be separated. Moving the threshold to ' + t + ' m would fix all four decisions. At zero, ' + passed + ' of 4 pass.';
+    } else {
+      explanation.textContent = margin === 0
+        ? 'The scores tie at ' + signed(minGo) + ' m. A tie cannot satisfy both strict inequalities.'
+        : 'A shared threshold would have to be above ' + signed(maxWait) + ' m and below ' + signed(minGo) + ' m at the same time.';
+      lesson.textContent = stats.exclusion > 0
+        ? 'The interaction rules out every monotone transformation of an additive score. Even so, changing the threshold alone cannot recover all four decisions.'
+        : 'A monotone transformation of an additive score can explain this table. No single threshold separates the required decisions.';
     }
-    const j = Number(interaction.toFixed(3));
-    byId('panel-score').textContent = passed + ' / 4 correct · Interaction J = ' + j + ' m';
-    presets.forEach(preset => {
-      const active = choices.every(cell => distances.get(cell) === example(cell, preset.dataset.stop));
-      preset.setAttribute('aria-pressed', String(active));
+  }
+
+  function updatePanel() {
+    const stats = fourWay(scores);
+    cells.forEach((cell, i) => {
+      const stop = cell.dataset.block === cell.dataset.request;
+      const correct = stop ? scores[i] < 0 : scores[i] > 0;
+      const value = signed(scores[i]) + ' m';
+      cell.querySelector('small').textContent = value;
+      cell.dataset.correct = String(correct);
+      cell.setAttribute('aria-label', labels[i] + ', Y = ' + value + (correct ? ', pass' : ', fail'));
+    });
+    const {u, P, Q, J, small, large, passed} = stats;
+    byId('panel-score').textContent = passed + ' / 4 correct at zero · J = ' + metres(J) + ' m';
+    byId('model-terms').textContent = 'u = ' + metres(u) + ' · P = ' + metres(P) +
+      ' · Q = ' + metres(Q) + ' · J = ' + metres(J) + ' · ℓ = ' + metres(small) + ' · L = ' + metres(large) + ' (m)';
+    showCheck('monotone-check', '|J| − ℓ', stats.exclusion, 'Monotone-additive excluded', 'Monotone-additive possible');
+    showCheck('threshold-check', 'J − L', stats.margin, 'A shared threshold works', 'Any threshold fails');
+    drawBounds(stats);
+    presets.forEach(button => {
+      const active = plots[button.dataset.stop].every((value, i) => value === scores[i]);
+      button.setAttribute('aria-pressed', String(active));
     });
   }
 
-  function update() {
-    const {block, request} = selected.dataset;
+  function drawCar() {
+    const {block, request} = cells[selected].dataset;
     const wait = block === request;
-    const forward = Number(progress.value);
-    distances.set(selected, forward);
-    updatePanel();
-    const margin = forward - 6;
+    const score = scores[selected];
+    const forward = (score + line) / 10;
     const target = wait ? 'WAIT' : 'GO';
-    const correct = wait ? margin < 0 : margin > 0;
-    const outcome = margin === 0 ? 'On the line' : (correct ? 'Pass' : 'Fail');
-    const score = (margin > 0 ? '+' : '') + margin.toFixed(1);
+    const correct = wait ? score < 0 : score > 0;
+    const outcome = score === 0 ? 'On the line · Fail' : (correct ? 'Pass' : 'Fail');
     byId('forward-value').textContent = forward.toFixed(1) + ' m';
-    byId('test-margin').textContent = 'Y = ' + score + ' m · ' + outcome;
+    byId('test-margin').textContent = 'Y = ' + signed(score) + ' m · ' + outcome;
     byId('action-result').textContent = 'Target ' + target + '. The requested exit is ' + (wait ? 'blocked.' : 'clear.');
     progress.setAttribute('aria-valuetext', forward.toFixed(1) + ' metres, ' + outcome + ' for ' + target);
 
-    // Both branches use the same initial forward axis, 18 drawing units per metre.
-    // The turn is monotone in x, so a forward distance locates a unique point.
+    // The paths share the initial forward axis, 18 drawing units per metre.
+    // The turn is monotone in x, so the forward distance locates a unique point.
     const desiredX = 28 + 18 * forward;
     let low = 0;
     let high = path.getTotalLength();
@@ -467,28 +566,35 @@ function setupInteraction() {
     const point = path.getPointAtLength(high);
     byId('test-car').setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
   }
-  function choose(button) {
-    selected = button;
-    progress.value = distances.get(button);
-    choices.forEach(item => item.setAttribute('aria-pressed', String(item === selected)));
-    const {block, request} = selected.dataset;
+
+  function choose(i) {
+    selected = i;
+    progress.value = (scores[i] + line) / 10;
+    cells.forEach((cell, index) => cell.setAttribute('aria-pressed', String(index === i)));
+    const {block, request} = cells[i].dataset;
     byId('blocker').setAttribute('transform', block === 'straight' ? 'translate(208 120)' : 'translate(208 46)');
     path.setAttribute('d', request === 'straight' ? 'M28 120H260' : 'M28 120H44C93 120 103 46 171 46H260');
-    update();
+    drawCar();
   }
-  choices.forEach(button => {
-    labels.set(button, button.getAttribute('aria-label'));
-    button.append(document.createElement('small'));
-    button.disabled = false;
-    button.addEventListener('click', () => choose(button));
-  });
-  function applyExample(preset) {
-    choices.forEach(button => distances.set(button, example(button, preset.dataset.stop)));
+
+  function applyExample(key) {
+    scores = [...plots[key]];
+    updatePanel();
     choose(selected);
   }
-  presets.forEach(preset => preset.addEventListener('click', () => applyExample(preset)));
-  progress.addEventListener('input', update);
-  applyExample(presets[0]);
+  cells.forEach((button, i) => {
+    button.append(document.createElement('small'));
+    button.disabled = false;
+    button.addEventListener('click', () => choose(i));
+  });
+  presets.forEach(button => button.addEventListener('click', () => applyExample(button.dataset.stop)));
+  progress.addEventListener('input', () => {
+    scores[selected] = Math.round(Number(progress.value) * 10) - line;
+    updatePanel();
+    drawCar();
+  });
+  const requested = new URLSearchParams(location.search).get('example');
+  applyExample(presets.find(button => button.dataset.stop === requested)?.dataset.stop ?? 'late');
 }
 
 function setupObserver() {
